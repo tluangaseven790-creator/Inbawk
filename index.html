@@ -66,14 +66,6 @@
       z-index: 50 !important;
     }
 
-    .game-card.blocked {
-      filter: brightness(0.45) saturate(0.3) !important;
-      opacity: 0.82 !important;
-      transform: translateY(5px);
-      cursor: not-allowed !important;
-      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45);
-    }
-
     @keyframes trickDrop {
       0% { opacity: 0; transform: scale(0.7) translateY(16px); }
       100% { opacity: 1; transform: scale(1) translateY(0); }
@@ -150,7 +142,7 @@
         </div>
         <h2 class="text-3xl sm:text-4xl font-black text-white tracking-tight">In Bawk</h2>
         <p class="text-xs sm:text-sm text-emerald-200/80 mt-1">
-          Akpui ♠ deng hmasa la, rawng inang zui zelin a bawk loh turin fimkhur rawh!
+          Card duh duh thlang la deng rawh (Unlock vek rih a ni).
         </p>
       </div>
 
@@ -260,7 +252,7 @@
 
       <div class="flex-1 h-full flex flex-col items-center justify-center relative px-1">
         <div id="status-banner" class="mb-2 px-3.5 py-1.5 rounded-full bg-slate-950/85 border border-amber-400/40 text-amber-200 text-xs sm:text-sm font-bold text-center shadow-lg max-w-[95%] truncate">
-          Akpui ♠ neituin a deng hmasa ber ang...
+          Card duh duh deng hmasa rawh!
         </div>
 
         <div id="led-suit-pill" class="hidden items-center gap-1.5 px-3 py-0.5 rounded-full bg-black/45 border border-white/15 text-[11px] font-bold text-white mb-2">
@@ -331,23 +323,15 @@
       </div>
       <div class="overflow-y-auto py-3 space-y-2.5 text-xs sm:text-sm text-slate-200 leading-relaxed">
         <div class="p-3 rounded-2xl bg-white/5 border border-white/10">
-          <p class="font-bold text-amber-300 mb-1">1. Akpui ♠ Deng Hmasa Ber</p>
-          <p>Card 52 mi 4 hnenah 13 theuh sem a ni. <strong>Akpui (A♠)</strong> neituin a deng hmasa ber tur a ni a, card dang a den hmasak theih loh.</p>
+          <p class="font-bold text-amber-300 mb-1">1. Card Unlock Rih</p>
+          <p>Tunah hian card zawng zawng <strong>unlock vek</strong> a ni a, i turn a nih chuan card duh duh thlangin i deng thei vek ang. A hnuah rawng inang dan (<strong>Ak</strong>, <strong>Tawka</strong>, <strong>Tial</strong>, <strong>Zum</strong>) kan siam tha leh dawn nia.</p>
         </div>
         <div class="p-3 rounded-2xl bg-white/5 border border-white/10">
-          <p class="font-bold text-amber-300 mb-1">2. Rawng Inang Den Tur (Ak, Tawka, Tial, Zum)</p>
-          <p>Deng hmasa bertu rawng (<strong>Ak ♠</strong>, <strong>Tawka ♥</strong>, <strong>Tial ♣</strong>, <strong>Zum ♦</strong>) ang kha i neih chhung chuan <strong>rawng dang i deng thei lo</strong>. A rawng inang i neih loh hunah chiah card duh duh i deng thei.</p>
-        </div>
-        <div class="p-3 rounded-2xl bg-white/5 border border-white/10">
-          <p class="font-bold text-amber-300 mb-1">3. A Man Leh Round Thar</p>
-          <p>Mi zawng zawngin rawng inang an den chuan <strong>a sang ber (A > K > Q > J > 10 ... > 2)</strong> neituin a man ang a, dawhkana card tla paihin round thar a tan leh ang.</p>
-        </div>
-        <div class="p-3 rounded-2xl bg-rose-500/15 border border-rose-400/30">
-          <p class="font-bold text-rose-300 mb-1">4. A Bawk (Card Lak Khawm)</p>
-          <p>Tu emaw berin rawng inang a neih loh avanga <strong>rawng dang</strong> a rawn den rual chuan round a tawp nghal ang a, rawng hmasa bera <strong>sang ber lo man mektu</strong> khan dawhkana card tla zawng zawng a kutah a la khawm (a bawk) vek ang. <strong>A bawk tu khan</strong> round thar a deng hmasa leh ang.</p>
+          <p class="font-bold text-amber-300 mb-1">2. A Man Leh Round Thar</p>
+          <p>Mi zawng zawng an den zawh hnuah <strong>a sang ber (A > K > Q > J > 10 ... > 2)</strong> neituin a man ang a, dawhkana card tla paihin round thar a tan leh ang.</p>
         </div>
         <div class="p-3 rounded-2xl bg-emerald-500/15 border border-emerald-400/30">
-          <p class="font-bold text-emerald-300 mb-1">5. Chak Leh Chak Lo</p>
+          <p class="font-bold text-emerald-300 mb-1">3. Chak Leh Chak Lo</p>
           <p>Kuta card zo hmasa ber a chak ber (1st) a ni a, a indawt zelin an him ang. A tawp bera card la kawl rengtu chu <strong>"A Bawk" (Chak lo ber)</strong> a ni.</p>
         </div>
       </div>
@@ -377,12 +361,11 @@
     </div>
   </div>
 
-  <!-- GAME LOGIC -->
+  <!-- GAME LOGIC (ALL CARDS UNLOCKED FOR TESTING) -->
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       const RTDB_URL = 'https://inbawk-default-rtdb.asia-southeast1.firebasedatabase.app';
 
-      // Rawng 4: Ak (♠), Tawka (♥), Tial (♣), Zum (♦)
       const RAWNG_LIST = ['Ak', 'Tawka', 'Tial', 'Zum'];
       const RAWNG_INFO = {
         Ak:    { symbol: '♠', name: 'Ak',    textClass: 'suit-black', colorHex: '#0f172a' },
@@ -429,7 +412,7 @@
         }
         if ((!rank || Number.isNaN(rank)) && c.id) {
           const idStr = String(c.id).trim();
-          const m = idStr.match(/^(10|[2-9JQKA])(Ak|Tawka|Tial|Zum|[SHCD])$/i);
+          const m = idStr.match(/^(10|[2-9JQKA])-?(Ak|Tawka|Tial|Zum|[SHCD])$/i);
           if (m) {
             const rObj = RANKS.find(r => r.lbl === m[1].toUpperCase());
             if (rObj) rank = rObj.val;
@@ -445,12 +428,6 @@
 
       function normalizeHand(hand) {
         return normalizeArray(hand).map(normalizeCard).filter(Boolean);
-      }
-
-      function isAkpui(card) {
-        const nc = normalizeCard(card);
-        if (!nc) return false;
-        return nc.rawng === 'Ak' && nc.rank === 14;
       }
 
       function getPlayerBySeat(players, seatIdx) {
@@ -525,14 +502,6 @@
             gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
             osc.start(now);
             osc.stop(now + 0.22);
-          } else if (kind === 'bawk') {
-            osc.type = 'sawtooth';
-            osc.frequency.setValueAtTime(220, now);
-            osc.frequency.linearRampToValueAtTime(105, now + 0.34);
-            gain.gain.setValueAtTime(0.18, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
-            osc.start(now);
-            osc.stop(now + 0.35);
           } else if (kind === 'end') {
             osc.type = 'triangle';
             osc.frequency.setValueAtTime(523.25, now);
@@ -573,7 +542,7 @@
         return await res.json();
       }
 
-      // GAME STATE & RULES
+      // GAME STATE (UNLOCKED ALL CARDS FOR TESTING)
       let mode = 'solo';
       let mySeat = 0;
       let roomCode = null;
@@ -598,55 +567,30 @@
           finishedOrder: null
         }));
 
-        let starterSeat = 0;
-        for (const p of players) {
-          if (p.hand.some(c => isAkpui(c))) {
-            starterSeat = p.seat;
-            break;
-          }
-        }
-
-        const nowTs = Date.now();
+        const starterSeat = 0;
         return {
           status: 'playing',
           hostUid: players[0].uid,
           players,
           turnSeat: starterSeat,
-          isFirstTurnOfGame: true,
+          isFirstTurnOfGame: false,
           ledRawng: null,
           trick: [],
           expectedCount: 4,
-          statusText: `${players[starterSeat].name}-in Akpui ♠ a deng hmasa ber ang!`,
+          statusText: `${players[starterSeat].name} den hun (Card duh duh deng rawh)`,
           lastEvent: null,
           winnersCount: 0,
           rev: 1,
-          updatedAt: nowTs
+          updatedAt: Date.now()
         };
       }
 
+      // ALL CARDS IN HAND UNLOCKED WHEN IT'S YOUR TURN
       function computePlayableIds(st, seatIdx) {
         const p = getPlayerBySeat(st.players, seatIdx);
         if (!p || p.finishedOrder !== null) return new Set();
         if (st.status !== 'playing' || Number(st.turnSeat) !== Number(seatIdx)) return new Set();
-
         const hand = normalizeHand(p.hand);
-        const trick = normalizeArray(st.trick);
-        const akpuiCard = hand.find(c => isAkpui(c));
-
-        if (st.isFirstTurnOfGame && trick.length === 0 && akpuiCard) {
-          return new Set([akpuiCard.id]);
-        }
-
-        const ledRawngNorm = normalizeRawng(st.ledRawng || st.ledSuit);
-        if (!ledRawngNorm || trick.length === 0) {
-          return new Set(hand.map(c => c.id));
-        }
-
-        const matching = hand.filter(c => normalizeRawng(c.rawng) === ledRawngNorm);
-        if (matching.length > 0) {
-          return new Set(matching.map(c => c.id));
-        }
-
         return new Set(hand.map(c => c.id));
       }
 
@@ -670,15 +614,7 @@
         const cleanCardId = String(cardId || '').trim();
         const playable = computePlayableIds(gameState, targetSeat);
         const matchKey = Array.from(playable).find(id => id.toLowerCase() === cleanCardId.toLowerCase());
-        if (!matchKey) {
-          if (targetSeat === Number(mySeat)) {
-            const ledRawngNorm = normalizeRawng(gameState.ledRawng || gameState.ledSuit);
-            showToast(gameState.isFirstTurnOfGame && (!gameState.trick || normalizeArray(gameState.trick).length === 0)
-              ? 'Akpui ♠ deng hmasa ber rawh!'
-              : `Rawng inang (${ledRawngNorm && RAWNG_INFO[ledRawngNorm] ? RAWNG_INFO[ledRawngNorm].name : ''}) i nei, rawng dang a den theih loh!`);
-          }
-          return;
-        }
+        if (!matchKey) return;
 
         const next = JSON.parse(JSON.stringify(gameState));
         next.players = normalizeArray(next.players).map((pl, idx) => ({
@@ -704,40 +640,24 @@
           next.expectedCount = next.players.filter(p => p.finishedOrder === null).length;
         }
 
-        const currentLedRawng = normalizeRawng(next.ledRawng || next.ledSuit) || card.rawng;
+        const currentLedRawng = normalizeRawng(next.ledRawng) || card.rawng;
         next.ledRawng = currentLedRawng;
-
         next.trick.push({ seat: targetSeat, card });
-        next.isFirstTurnOfGame = false;
         if (targetSeat === Number(mySeat)) selectedCardId = null;
 
-        let nextKind = null;
-        let nextTarget = null;
-        let nextCutter = null;
+        let shouldResolve = false;
+        let winnerSeat = null;
 
-        if (card.rawng !== currentLedRawng) {
+        if (next.trick.length >= next.expectedCount) {
           next.status = 'resolving';
-          const highestLed = next.trick
-            .filter(t => t.card.rawng === currentLedRawng)
-            .reduce((best, cur) => (cur.card.rank > best.card.rank ? cur : best));
-
-          const victim = getPlayerBySeat(next.players, highestLed.seat);
-          next.statusText = `💥 ${player.name}-in rawng dang a deng! ${victim.name} a BAWK!`;
-          next.lastEvent = { type: 'bawk', ts: Date.now() };
-          nextKind = 'bawk';
-          nextTarget = victim.seat;
-          nextCutter = targetSeat;
-        } else if (next.trick.length >= next.expectedCount) {
-          next.status = 'resolving';
-          const winnerEntry = next.trick
-            .filter(t => t.card.rawng === currentLedRawng)
-            .reduce((best, cur) => (cur.card.rank > best.card.rank ? cur : best));
-
+          const ledEntries = next.trick.filter(t => t.card.rawng === currentLedRawng);
+          const pool = ledEntries.length > 0 ? ledEntries : next.trick;
+          const winnerEntry = pool.reduce((best, cur) => (cur.card.rank > best.card.rank ? cur : best));
           const winner = getPlayerBySeat(next.players, winnerEntry.seat);
-          next.statusText = `✅ ${winner.name}-in a man (${winnerEntry.card.label}${RAWNG_INFO[winnerEntry.card.rawng].symbol})!`;
+          next.statusText = `✅ ${winner.name}-in a man (${winnerEntry.card.label} ${RAWNG_INFO[winnerEntry.card.rawng].name})!`;
           next.lastEvent = { type: 'man', ts: Date.now() };
-          nextKind = 'man';
-          nextTarget = winner.seat;
+          shouldResolve = true;
+          winnerSeat = winner.seat;
         } else {
           if (player.hand.length === 0 && player.finishedOrder === null) {
             next.winnersCount = (next.winnersCount || 0) + 1;
@@ -745,14 +665,14 @@
           }
           const nextSeat = findNextActiveSeat(next.players, targetSeat);
           next.turnSeat = nextSeat;
-          next.statusText = `${getPlayerBySeat(next.players, nextSeat).name} den hun (${RAWNG_INFO[currentLedRawng].name} zui rawh)`;
+          next.statusText = `${getPlayerBySeat(next.players, nextSeat).name} den hun (Card duh duh deng rawh)`;
         }
 
         await saveState(next);
-        if (nextKind) scheduleResolution(nextKind, nextTarget, nextCutter);
+        if (shouldResolve) scheduleRoundClear(winnerSeat);
       }
 
-      function scheduleResolution(kind, targetSeat, cutterSeat) {
+      function scheduleRoundClear(winnerSeat) {
         if (mode === 'online' && gameState.hostUid !== myUid) return;
 
         clearTimeout(resolveTimeout);
@@ -764,86 +684,49 @@
             seat: typeof pl.seat === 'number' ? pl.seat : idx,
             hand: normalizeHand(pl.hand)
           }));
-          next.trick = normalizeArray(next.trick).map(t => ({
-            seat: Number(t.seat),
-            card: normalizeCard(t.card)
-          })).filter(t => t.card);
 
-          if (kind === 'bawk') {
-            const victim = getPlayerBySeat(next.players, targetSeat);
-            victim.hand = normalizeHand(victim.hand);
-            const picked = next.trick.map(t => t.card);
-            victim.hand = sortCards([...victim.hand, ...picked]);
-            victim.finishedOrder = null;
+          next.trick = [];
+          next.ledRawng = null;
 
-            if (cutterSeat !== null) {
-              const cutter = getPlayerBySeat(next.players, cutterSeat);
-              cutter.hand = normalizeHand(cutter.hand);
-              if (cutter.hand.length === 0 && cutter.finishedOrder === null) {
-                next.winnersCount = (next.winnersCount || 0) + 1;
-                cutter.finishedOrder = next.winnersCount;
-              }
+          const orderToCheck = [Number(winnerSeat), ...[0, 1, 2, 3].filter(s => s !== Number(winnerSeat))];
+          for (const s of orderToCheck) {
+            const p = getPlayerBySeat(next.players, s);
+            if (!p) continue;
+            p.hand = normalizeHand(p.hand);
+            if (p.hand.length === 0 && p.finishedOrder === null) {
+              next.winnersCount = (next.winnersCount || 0) + 1;
+              p.finishedOrder = next.winnersCount;
             }
-
-            next.trick = [];
-            next.ledRawng = null;
-            next.turnSeat = Number(targetSeat);
-            next.status = 'playing';
-            next.statusText = `${victim.name}-in card a la khawm vek, a deng hmasa leh ang!`;
-          } else {
-            next.trick = [];
-            next.ledRawng = null;
-
-            const orderToCheck = [Number(targetSeat), ...[0, 1, 2, 3].filter(s => s !== Number(targetSeat))];
-            for (const s of orderToCheck) {
-              const p = getPlayerBySeat(next.players, s);
-              if (!p) continue;
-              p.hand = normalizeHand(p.hand);
-              if (p.hand.length === 0 && p.finishedOrder === null) {
-                next.winnersCount = (next.winnersCount || 0) + 1;
-                p.finishedOrder = next.winnersCount;
-              }
-            }
-
-            const remaining = next.players.filter(p => p.finishedOrder === null);
-            if (remaining.length <= 1) {
-              if (remaining.length === 1) remaining[0].finishedOrder = 4;
-              next.status = 'finished';
-              next.statusText = 'Game a tawp ta!';
-              await saveState(next);
-              return;
-            }
-
-            let nextLeader = Number(targetSeat);
-            if (getPlayerBySeat(next.players, nextLeader).finishedOrder !== null) {
-              nextLeader = findNextActiveSeat(next.players, nextLeader);
-            }
-
-            next.turnSeat = nextLeader;
-            next.status = 'playing';
-            next.statusText = `${getPlayerBySeat(next.players, nextLeader).name}-in round thar a deng hmasa ang!`;
           }
 
-          const activeLeft = next.players.filter(p => p.finishedOrder === null);
-          if (activeLeft.length <= 1) {
-            if (activeLeft.length === 1) activeLeft[0].finishedOrder = 4;
+          const remaining = next.players.filter(p => p.finishedOrder === null);
+          if (remaining.length <= 1) {
+            if (remaining.length === 1) remaining[0].finishedOrder = 4;
             next.status = 'finished';
             next.statusText = 'Game a tawp ta!';
+            await saveState(next);
+            return;
           }
 
+          let nextLeader = Number(winnerSeat);
+          if (getPlayerBySeat(next.players, nextLeader).finishedOrder !== null) {
+            nextLeader = findNextActiveSeat(next.players, nextLeader);
+          }
+
+          next.turnSeat = nextLeader;
+          next.status = 'playing';
+          next.statusText = `${getPlayerBySeat(next.players, nextLeader).name} den hun (Card duh duh deng rawh)`;
+
           await saveState(next);
-        }, 1250);
+        }, 1150);
       }
 
-      // AI BOT LOGIC
+      // AI BOT MOVE
       function pickVariedOption(options) {
         if (!options || options.length === 0) return null;
         if (options.length === 1) return options[0];
-
         const filtered = options.filter(c => c.id !== lastAiCardId && c.rank !== lastAiRank);
-        const pool = filtered.length > 0
-          ? filtered
-          : options.filter(c => c.id !== lastAiCardId);
+        const pool = filtered.length > 0 ? filtered : options.filter(c => c.id !== lastAiCardId);
         const candidates = pool.length > 0 ? pool : options;
         return candidates[Math.floor(Math.random() * candidates.length)];
       }
@@ -861,49 +744,15 @@
           const bot = getPlayerBySeat(gameState.players, gameState.turnSeat);
           if (!bot || !bot.isBot) return;
 
-          const botHand = normalizeHand(bot.hand);
-          const playableIds = Array.from(computePlayableIds(gameState, bot.seat));
-          if (playableIds.length === 0) return;
-
-          const options = botHand.filter(c => playableIds.includes(c.id));
+          const options = normalizeHand(bot.hand);
           if (options.length === 0) return;
 
-          let pick = options[0];
-          const trick = normalizeArray(gameState.trick);
-          const akpuiOption = options.find(c => isAkpui(c)) || botHand.find(c => isAkpui(c));
-          const ledRawngNorm = normalizeRawng(gameState.ledRawng || gameState.ledSuit);
-
-          if (akpuiOption && gameState.isFirstTurnOfGame && trick.length === 0) {
-            pick = akpuiOption;
-          } else if (!ledRawngNorm || trick.length === 0) {
-            const lowPool = [...options].sort((a, b) => a.rank - b.rank).slice(0, Math.min(3, options.length));
-            pick = pickVariedOption(lowPool);
-          } else if (options[0].rawng === ledRawngNorm) {
-            const topOnTable = trick
-              .filter(t => t.card && normalizeRawng(t.card.rawng) === ledRawngNorm)
-              .reduce((m, t) => Math.max(m, Number(t.card.rank || 0)), 0);
-
-            const safeUnder = options.filter(c => c.rank < topOnTable);
-            if (safeUnder.length > 0) {
-              pick = pickVariedOption(safeUnder);
-            } else {
-              const asc = [...options].sort((a, b) => a.rank - b.rank);
-              const edgePool = (trick.length === gameState.expectedCount - 1)
-                ? asc.slice(0, Math.min(2, asc.length))
-                : asc.slice(Math.max(0, asc.length - 2));
-              pick = pickVariedOption(edgePool);
-            }
-          } else {
-            const desc = [...options].sort((a, b) => b.rank - a.rank);
-            const highPool = desc.slice(0, Math.min(3, desc.length));
-            pick = pickVariedOption(highPool);
-          }
-
+          const pick = pickVariedOption(options);
           if (!pick) return;
           lastAiCardId = pick.id;
           lastAiRank = pick.rank;
           playCardAction(bot.seat, pick.id);
-        }, 780);
+        }, 720);
       }
 
       // PERSISTENCE
@@ -945,13 +794,7 @@
 
         if (gameState.lastEvent && gameState.lastEvent.ts !== lastProcessedEventTs) {
           lastProcessedEventTs = gameState.lastEvent.ts;
-          if (gameState.lastEvent.type === 'bawk') {
-            playTone('bawk');
-            const diamond = document.getElementById('trick-diamond');
-            diamond.classList.remove('shake-bawk');
-            void diamond.offsetWidth;
-            diamond.classList.add('shake-bawk');
-          } else if (gameState.lastEvent.type === 'man') {
+          if (gameState.lastEvent.type === 'man') {
             playTone('man');
           }
         } else if (gameState.trick.length > 0) {
@@ -982,7 +825,7 @@
         document.getElementById('status-banner').textContent = gameState.statusText || '';
 
         const pill = document.getElementById('led-suit-pill');
-        const ledRawngNorm = normalizeRawng(gameState.ledRawng || gameState.ledSuit);
+        const ledRawngNorm = normalizeRawng(gameState.ledRawng);
         if (ledRawngNorm && RAWNG_INFO[ledRawngNorm]) {
           pill.classList.remove('hidden');
           pill.classList.add('flex');
@@ -1051,8 +894,6 @@
         const hintEl = document.getElementById('helper-hint');
         const actionBar = document.getElementById('action-buttons-bar');
         const playBtn = document.getElementById('btn-play-card');
-        const ledRawngNorm = normalizeRawng(gameState.ledRawng || gameState.ledSuit);
-        const trickLen = normalizeArray(gameState.trick).length;
 
         if (me.finishedOrder !== null && me.finishedOrder !== undefined) {
           hintEl.textContent = `🎉 I him tawh (#${me.finishedOrder})! Midang khelh zawh nghah rawh.`;
@@ -1061,20 +902,9 @@
           return;
         }
 
-        if (isMyTurn) {
-          if (gameState.isFirstTurnOfGame && trickLen === 0) {
-            hintEl.textContent = '👉 Akpui (A-Ak) chiah a den theih! Thlang la deng rawh.';
-          } else if (ledRawngNorm && trickLen > 0) {
-            const hasRawng = cards.some(c => c.rawng === ledRawngNorm);
-            hintEl.textContent = hasRawng
-              ? `🔓 ${RAWNG_INFO[ledRawngNorm].name} rawng i nei — ${RAWNG_INFO[ledRawngNorm].name} a unlock a, rawng dang a in-lock.`
-              : `🔥 ${RAWNG_INFO[ledRawngNorm].name} i nei lo! Card dang zawng zawng a unlock — deng rawh!`;
-          } else {
-            hintEl.textContent = '👉 I den hmasak hun a ni — card duh duh thlang rawh.';
-          }
-        } else {
-          hintEl.textContent = '';
-        }
+        hintEl.textContent = isMyTurn
+          ? '🔓 Card zawng zawng unlock a ni — card duh duh thlang la deng rawh!'
+          : '';
 
         if (cards.length === 0) {
           actionBar.classList.add('hidden');
@@ -1098,10 +928,9 @@
 
         cards.forEach((card, idx) => {
           const canPlay = isMyTurn && playable.has(card.id);
-          const isBlocked = !canPlay;
           const isSelected = isMyTurn && canPlay && selectedCardId === card.id;
 
-          const cardEl = buildCardDOM(card, { canPlay, isBlocked, isSelected });
+          const cardEl = buildCardDOM(card, { canPlay, isSelected });
           cardEl.dataset.cardId = card.id;
           if (idx > 0) cardEl.style.marginLeft = `-${overlap}px`;
           cardEl.style.zIndex = isSelected ? 60 : (canPlay ? idx + 10 : idx + 1);
@@ -1135,17 +964,8 @@
         mySeat = Number(me.seat);
 
         const isMyTurn = gameState.status === 'playing' && Number(gameState.turnSeat) === Number(me.seat);
-        const playable = computePlayableIds(gameState, me.seat);
-        const ledRawngNorm = normalizeRawng(gameState.ledRawng || gameState.ledSuit);
-
         if (!isMyTurn) {
           showToast('I den hun a la ni lo!');
-          return;
-        }
-        if (!playable.has(cardId)) {
-          showToast(gameState.isFirstTurnOfGame && normalizeArray(gameState.trick).length === 0
-            ? 'Akpui (A-Ak) deng hmasa ber rawh!'
-            : `Rawng inang (${ledRawngNorm && RAWNG_INFO[ledRawngNorm] ? RAWNG_INFO[ledRawngNorm].name : ''}) i nei, rawng dang a den theih loh!`);
           return;
         }
 
@@ -1159,28 +979,18 @@
         const div = document.createElement('div');
         if (opts.isTrick) {
           div.className = `game-card trick-card-anim w-14 h-20 sm:w-16 sm:h-24 p-1.5 pointer-events-none ${meta.textClass}`;
-          div.style.filter = 'none';
-          div.style.opacity = '1';
         } else {
           div.className = `game-card w-[58px] h-[86px] sm:w-[72px] sm:h-[106px] p-1.5 sm:p-2 ${meta.textClass}`;
           if (opts.canPlay) {
             div.classList.add('playable', 'ring-2', 'ring-amber-300/90');
-            div.style.filter = 'none';
-            div.style.opacity = '1';
-            div.style.cursor = 'pointer';
-          } else {
-            div.classList.add('blocked');
-            div.style.filter = 'brightness(0.45) saturate(0.35)';
-            div.style.opacity = '0.82';
-            div.style.cursor = 'not-allowed';
           }
           if (opts.isSelected) {
             div.classList.add('selected');
-            div.style.filter = 'none';
-            div.style.opacity = '1';
           }
         }
-
+        div.style.filter = 'none';
+        div.style.opacity = '1';
+        div.style.cursor = 'pointer';
         div.style.color = meta.colorHex;
         div.innerHTML = `
           <div class="flex flex-col items-start leading-none" style="color:${meta.colorHex}">
