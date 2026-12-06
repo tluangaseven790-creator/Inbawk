@@ -68,7 +68,8 @@
     }
 
     .game-card.blocked {
-      filter: brightness(0.45) saturate(0.3);
+      filter: brightness(0.45) saturate(0.3) !important;
+      opacity: 0.82 !important;
       transform: translateY(5px);
       cursor: not-allowed !important;
       box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45);
@@ -439,23 +440,37 @@
       }
 
       function normalizeSuitCode(raw) {
+        if (raw && typeof raw === 'object') {
+          raw = raw.suit || raw.code || raw.symbol || raw.name || '';
+        }
         const s = String(raw || '').trim().toUpperCase();
-        if (s === 'S' || s === '♠' || s === 'SPADES' || s === 'SPADE') return 'S';
-        if (s === 'H' || s === '♥' || s === 'HEARTS' || s === 'HEART') return 'H';
-        if (s === 'C' || s === '♣' || s === 'CLUBS' || s === 'CLUB') return 'C';
-        if (s === 'D' || s === '♦' || s === 'DIAMONDS' || s === 'DIAMOND') return 'D';
+        if (!s) return '';
+        if (s === 'S' || s.includes('♠') || s.startsWith('SPAD')) return 'S';
+        if (s === 'H' || s.includes('♥') || s.startsWith('HEAR')) return 'H';
+        if (s === 'C' || s.includes('♣') || s.startsWith('CLUB')) return 'C';
+        if (s === 'D' || s.includes('♦') || s.startsWith('DIAM')) return 'D';
         return '';
       }
 
       function normalizeCard(c) {
         if (!c || typeof c !== 'object') return null;
-        const suit = normalizeSuitCode(c.suit);
-        let rank = Number(c.rank);
-        const rawLbl = String(c.label || '').trim().toUpperCase();
+        const suit = normalizeSuitCode(c.suit || c.s || c.color);
+        let rank = Number(c.rank !== undefined ? c.rank : c.val);
+        const rawLbl = String(c.label !== undefined ? c.label : (c.lbl || c.name || '')).trim().toUpperCase();
+
         if ((!rank || Number.isNaN(rank)) && rawLbl) {
-          const foundByLbl = RANKS.find(r => r.lbl === rawLbl);
-          if (foundByLbl) rank = foundByLbl.val;
+          const rObj = RANKS.find(r => r.lbl === rawLbl);
+          if (rObj) rank = rObj.val;
         }
+        if ((!rank || Number.isNaN(rank)) && c.id) {
+          const idStr = String(c.id).trim().toUpperCase();
+          const m = idStr.match(/^(10|[2-9JQKA])([SHCD])$/);
+          if (m) {
+            const rObj = RANKS.find(r => r.lbl === m[1]);
+            if (rObj) rank = rObj.val;
+          }
+        }
+
         const rObj = RANKS.find(r => r.val === rank);
         const label = rawLbl || (rObj ? rObj.lbl : '');
         if (!suit || !label || !rank) return null;
@@ -475,7 +490,7 @@
 
       function getPlayerBySeat(players, seatIdx) {
         const list = normalizeArray(players);
-        return list.find(p => Number(p.seat) === Number(seatIdx)) || list[seatIdx] || null;
+        return list.find(p => Number(p.seat) === Number(seatIdx)) || list[Number(seatIdx)] || null;
       }
 
       function getCurrentHumanPlayer() {
@@ -1083,6 +1098,7 @@
         const actionBar = document.getElementById('action-buttons-bar');
         const playBtn = document.getElementById('btn-play-card');
         const ledSuitNorm = normalizeSuitCode(gameState.ledSuit);
+        const trickLen = normalizeArray(gameState.trick).length;
 
         if (me.finishedOrder !== null && me.finishedOrder !== undefined) {
           hintEl.textContent = `🎉 I him tawh (#${me.finishedOrder})! Midang khelh zawh nghah rawh.`;
@@ -1092,9 +1108,9 @@
         }
 
         if (isMyTurn) {
-          if (gameState.isFirstTurnOfGame && normalizeArray(gameState.trick).length === 0) {
+          if (gameState.isFirstTurnOfGame && trickLen === 0) {
             hintEl.textContent = '👉 Akpui ♠ chiah a den theih! Thlang la deng rawh.';
-          } else if (ledSuitNorm) {
+          } else if (ledSuitNorm && trickLen > 0) {
             const hasSuit = cards.some(c => c.suit === ledSuitNorm);
             hintEl.textContent = hasSuit
               ? `🔒 ${SUIT_INFO[ledSuitNorm].symbol} rawng i nei — rawng dang a in-lock vek.`
@@ -1128,8 +1144,8 @@
 
         cards.forEach((card, idx) => {
           const canPlay = isMyTurn && playable.has(card.id);
-          const isBlocked = isMyTurn && !canPlay;
-          const isSelected = selectedCardId === card.id;
+          const isBlocked = !canPlay;
+          const isSelected = isMyTurn && canPlay && selectedCardId === card.id;
 
           const cardEl = buildCardDOM(card, { canPlay, isBlocked, isSelected });
           cardEl.dataset.cardId = card.id;
@@ -1195,19 +1211,14 @@
           div.className = `game-card w-[58px] h-[86px] sm:w-[72px] sm:h-[106px] p-1.5 sm:p-2 ${meta.textClass}`;
           if (opts.canPlay) {
             div.classList.add('playable', 'ring-2', 'ring-amber-300/90');
-            div.classList.remove('blocked');
             div.style.filter = 'none';
             div.style.opacity = '1';
             div.style.cursor = 'pointer';
-          } else if (opts.isBlocked) {
-            div.classList.add('blocked');
-            div.classList.remove('playable');
-            div.style.filter = 'brightness(0.45) saturate(0.35)';
-            div.style.opacity = '0.85';
-            div.style.cursor = 'not-allowed';
           } else {
-            div.style.filter = 'none';
-            div.style.opacity = '1';
+            div.classList.add('blocked');
+            div.style.filter = 'brightness(0.45) saturate(0.35)';
+            div.style.opacity = '0.82';
+            div.style.cursor = 'not-allowed';
           }
           if (opts.isSelected) {
             div.classList.add('selected');
