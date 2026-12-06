@@ -1189,11 +1189,31 @@
         const div = document.createElement('div');
         if (opts.isTrick) {
           div.className = `game-card trick-card-anim w-14 h-20 sm:w-16 sm:h-24 p-1.5 pointer-events-none ${meta.textClass}`;
+          div.style.filter = 'none';
+          div.style.opacity = '1';
         } else {
-          div.className = `game-card w-[58px] h-[86px] sm:w-[72px] sm:h-[106px] p-1.5 sm:p-2 ${meta.textClass} ` +
-            (opts.canPlay ? 'playable ring-2 ring-amber-300/80 ' : '') +
-            (opts.isBlocked ? 'blocked ' : '') +
-            (opts.isSelected ? 'selected ' : '');
+          div.className = `game-card w-[58px] h-[86px] sm:w-[72px] sm:h-[106px] p-1.5 sm:p-2 ${meta.textClass}`;
+          if (opts.canPlay) {
+            div.classList.add('playable', 'ring-2', 'ring-amber-300/90');
+            div.classList.remove('blocked');
+            div.style.filter = 'none';
+            div.style.opacity = '1';
+            div.style.cursor = 'pointer';
+          } else if (opts.isBlocked) {
+            div.classList.add('blocked');
+            div.classList.remove('playable');
+            div.style.filter = 'brightness(0.45) saturate(0.35)';
+            div.style.opacity = '0.85';
+            div.style.cursor = 'not-allowed';
+          } else {
+            div.style.filter = 'none';
+            div.style.opacity = '1';
+          }
+          if (opts.isSelected) {
+            div.classList.add('selected');
+            div.style.filter = 'none';
+            div.style.opacity = '1';
+          }
         }
 
         div.style.color = meta.colorHex;
