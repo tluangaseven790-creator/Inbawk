@@ -464,6 +464,16 @@
         return list.find(p => Number(p.seat) === Number(seatIdx)) || list[seatIdx] || null;
       }
 
+      function getCurrentHumanPlayer() {
+        if (!gameState) return null;
+        const players = normalizeArray(gameState.players);
+        if (mode === 'online') {
+          const byUid = players.find(p => p.uid === myUid);
+          if (byUid) return byUid;
+        }
+        return getPlayerBySeat(players, mySeat) || players[0] || null;
+      }
+
       function buildShuffledDeck() {
         const deck = [];
         for (const s of SUITS) {
@@ -665,11 +675,12 @@
 
       async function playCardAction(seatIdx, cardId) {
         if (!gameState || gameState.status !== 'playing') return;
-        if (Number(gameState.turnSeat) !== Number(seatIdx)) return;
+        const targetSeat = Number(seatIdx);
+        if (Number(gameState.turnSeat) !== targetSeat) return;
 
-        const playable = computePlayableIds(gameState, seatIdx);
+        const playable = computePlayableIds(gameState, targetSeat);
         if (!playable.has(cardId)) {
-          if (Number(seatIdx) === Number(mySeat)) {
+          if (targetSeat === Number(mySeat)) {
             showToast(gameState.isFirstTurnOfGame && (!gameState.trick || normalizeArray(gameState.trick).length === 0)
               ? 'Akpui ♠ deng hmasa ber rawh!'
               : `Rawng inang (${SUIT_INFO[gameState.ledSuit].symbol}) i nei, rawng dang a den theih loh!`);
@@ -688,7 +699,7 @@
           card: normalizeCard(t.card)
         })).filter(t => t.card);
 
-        const player = getPlayerBySeat(next.players, seatIdx);
+        const player = getPlayerBySeat(next.players, targetSeat);
         if (!player) return;
         player.hand = normalizeHand(player.hand);
         const cIndex = player.hand.findIndex(c => c.id === cardId);
@@ -701,9 +712,9 @@
           next.expectedCount = next.players.filter(p => p.finishedOrder === null).length;
         }
 
-        next.trick.push({ seat: Number(seatIdx), card });
+        next.trick.push({ seat: targetSeat, card });
         next.isFirstTurnOfGame = false;
-        if (Number(seatIdx) === Number(mySeat)) selectedCardId = null;
+        if (targetSeat === Number(mySeat)) selectedCardId = null;
 
         let nextKind = null;
         let nextTarget = null;
@@ -720,7 +731,7 @@
           next.lastEvent = { type: 'bawk', ts: Date.now() };
           nextKind = 'bawk';
           nextTarget = victim.seat;
-          nextCutter = Number(seatIdx);
+          nextCutter = targetSeat;
         } else if (next.trick.length >= next.expectedCount) {
           next.status = 'resolving';
           const winnerEntry = next.trick
@@ -737,7 +748,7 @@
             next.winnersCount = (next.winnersCount || 0) + 1;
             player.finishedOrder = next.winnersCount;
           }
-          const nextSeat = findNextActiveSeat(next.players, seatIdx);
+          const nextSeat = findNextActiveSeat(next.players, targetSeat);
           next.turnSeat = nextSeat;
           next.statusText = `${getPlayerBySeat(next.players, nextSeat).name} den hun (${SUIT_INFO[next.ledSuit].symbol} zui rawh)`;
         }
@@ -937,6 +948,9 @@
           hand: normalizeHand(pl.hand)
         }));
 
+        const me = getCurrentHumanPlayer();
+        if (me) mySeat = Number(me.seat);
+
         if (gameState.lastEvent && gameState.lastEvent.ts !== lastProcessedEventTs) {
           lastProcessedEventTs = gameState.lastEvent.ts;
           if (gameState.lastEvent.type === 'bawk') {
@@ -1036,9 +1050,9 @@
         const container = document.getElementById('my-hand-container');
         container.innerHTML = '';
 
-        const players = normalizeArray(gameState.players);
-        const me = getPlayerBySeat(players, mySeat) || players[0];
+        const me = getCurrentHumanPlayer();
         if (!me) return;
+        mySeat = Number(me.seat);
         const cards = normalizeHand(me.hand);
 
         const isMyTurn = gameState.status === 'playing' && Number(gameState.turnSeat) === Number(me.seat);
@@ -1097,7 +1111,7 @@
           const cardEl = buildCardDOM(card, { canPlay, isBlocked, isSelected });
           cardEl.dataset.cardId = card.id;
           if (idx > 0) cardEl.style.marginLeft = `-${overlap}px`;
-          cardEl.style.zIndex = idx + 1;
+          cardEl.style.zIndex = isSelected ? 60 : (canPlay ? idx + 10 : idx + 1);
 
           container.appendChild(cardEl);
         });
@@ -1123,9 +1137,9 @@
         const cardId = cardEl.dataset.cardId;
         if (!cardId) return;
 
-        const players = normalizeArray(gameState.players);
-        const me = getPlayerBySeat(players, mySeat) || players[0];
+        const me = getCurrentHumanPlayer();
         if (!me) return;
+        mySeat = Number(me.seat);
 
         const isMyTurn = gameState.status === 'playing' && Number(gameState.turnSeat) === Number(me.seat);
         const playable = computePlayableIds(gameState, me.seat);
@@ -1153,7 +1167,7 @@
           div.className = `game-card trick-card-anim w-14 h-20 sm:w-16 sm:h-24 p-1.5 pointer-events-none ${meta.textClass}`;
         } else {
           div.className = `game-card w-[58px] h-[86px] sm:w-[72px] sm:h-[106px] p-1.5 sm:p-2 ${meta.textClass} ` +
-            (opts.canPlay ? 'playable ' : '') +
+            (opts.canPlay ? 'playable ring-2 ring-amber-300/80 ' : '') +
             (opts.isBlocked ? 'blocked ' : '') +
             (opts.isSelected ? 'selected ' : '');
         }
@@ -1560,9 +1574,10 @@
 
       // Card Select / Play / Cancel Actions
       document.getElementById('btn-play-card').addEventListener('click', () => {
-        if (selectedCardId) {
-          playCardAction(mySeat, selectedCardId);
-        }
+        if (!selectedCardId) return;
+        const me = getCurrentHumanPlayer();
+        const seatToPlay = me ? Number(me.seat) : Number(mySeat);
+        playCardAction(seatToPlay, selectedCardId);
       });
 
       document.getElementById('btn-cancel-card').addEventListener('click', () => {
