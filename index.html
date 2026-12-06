@@ -425,6 +425,11 @@
         { val: 14, lbl: 'A' }
       ];
 
+      function normalizeArray(val) {
+        if (!val) return [];
+        return Array.isArray(val) ? val : Object.values(val);
+      }
+
       function buildShuffledDeck() {
         const deck = [];
         for (const s of SUITS) {
@@ -441,7 +446,7 @@
 
       function sortCards(cards) {
         const order = { S: 0, H: 1, C: 2, D: 3 };
-        return [...cards].sort((a, b) => {
+        return [...normalizeArray(cards)].sort((a, b) => {
           if (order[a.suit] !== order[b.suit]) return order[a.suit] - order[b.suit];
           return b.rank - a.rank;
         });
@@ -546,6 +551,8 @@
       let resolveTimeout = null;
       let gameState = null;
       let lastProcessedEventTs = 0;
+      let lastAiCardId = null;
+      let lastAiRank = null;
 
       function createNewMatchState(playerList) {
         const deck = buildShuffledDeck();
@@ -583,33 +590,40 @@
       }
 
       function computePlayableIds(st, seatIdx) {
-        const p = st.players[seatIdx];
+        const players = normalizeArray(st.players);
+        const p = players[seatIdx];
         if (!p || p.finishedOrder !== null) return new Set();
         if (st.status !== 'playing' || st.turnSeat !== seatIdx) return new Set();
 
-        const hand = p.hand || [];
-        const trick = st.trick || [];
+        const hand = normalizeArray(p.hand);
+        const trick = normalizeArray(st.trick);
 
-        if (st.isFirstTurnOfGame && hand.some(c => c.id === 'AS')) {
+        // First card of match: Ace of Spades ('AS') if held
+        if (st.isFirstTurnOfGame && trick.length === 0 && hand.some(c => c.id === 'AS')) {
           return new Set(['AS']);
         }
 
+        // Leading a round: Any card allowed
         if (!st.ledSuit || trick.length === 0) {
           return new Set(hand.map(c => c.id));
         }
 
+        // Must follow led suit if holding any (including 'S' when Akpui 'AS' was led)
         const matching = hand.filter(c => c.suit === st.ledSuit);
         if (matching.length > 0) {
           return new Set(matching.map(c => c.id));
         }
 
+        // No matching suit (e.g. no Spades when Akpui was led): can play any other card right away
         return new Set(hand.map(c => c.id));
       }
 
       function findNextActiveSeat(players, fromSeat) {
+        const list = normalizeArray(players);
         for (let step = 1; step <= 4; step++) {
           const s = (fromSeat + step) % 4;
-          if (players[s].finishedOrder === null && (players[s].hand || []).length > 0) {
+          const pl = list[s];
+          if (pl && pl.finishedOrder === null && normalizeArray(pl.hand).length > 0) {
             return s;
           }
         }
@@ -623,7 +637,7 @@
         const playable = computePlayableIds(gameState, seatIdx);
         if (!playable.has(cardId)) {
           if (seatIdx === mySeat) {
-            showToast(gameState.isFirstTurnOfGame
+            showToast(gameState.isFirstTurnOfGame && (!gameState.trick || gameState.trick.length === 0)
               ? 'Akpui ♠️ deng hmasa ber rawh!'
               : `Rawng inang (${SUIT_INFO[gameState.ledSuit].symbol}) i nei, rawng dang a den theih loh!`);
           }
@@ -631,9 +645,10 @@
         }
 
         const next = JSON.parse(JSON.stringify(gameState));
-        next.trick = next.trick || [];
+        next.players = normalizeArray(next.players);
+        next.trick = normalizeArray(next.trick);
         const player = next.players[seatIdx];
-        player.hand = player.hand || [];
+        player.hand = normalizeArray(player.hand);
         const cIndex = player.hand.findIndex(c => c.id === cardId);
         if (cIndex === -1) return;
 
@@ -648,7 +663,7 @@
         next.isFirstTurnOfGame = false;
         selectedCardId = null;
 
-        // Check for Bawk (off-suit cut)
+        // Check for Bawk (off-suit cut, including when Akpui is led and someone without Spades plays another suit)
         if (card.suit !== next.ledSuit) {
           next.status = 'resolving';
           const highestLed = next.trick
@@ -699,18 +714,19 @@
         resolveTimeout = setTimeout(async () => {
           if (!gameState || gameState.status !== 'resolving') return;
           const next = JSON.parse(JSON.stringify(gameState));
-          next.trick = next.trick || [];
+          next.players = normalizeArray(next.players);
+          next.trick = normalizeArray(next.trick);
 
           if (kind === 'bawk') {
             const victim = next.players[targetSeat];
-            victim.hand = victim.hand || [];
+            victim.hand = normalizeArray(victim.hand);
             const picked = next.trick.map(t => t.card);
             victim.hand = sortCards([...victim.hand, ...picked]);
             victim.finishedOrder = null;
 
             if (cutterSeat !== null) {
               const cutter = next.players[cutterSeat];
-              cutter.hand = cutter.hand || [];
+              cutter.hand = normalizeArray(cutter.hand);
               if (cutter.hand.length === 0 && cutter.finishedOrder === null) {
                 next.winnersCount = (next.winnersCount || 0) + 1;
                 cutter.finishedOrder = next.winnersCount;
@@ -729,7 +745,7 @@
             const orderToCheck = [targetSeat, ...[0, 1, 2, 3].filter(s => s !== targetSeat)];
             for (const s of orderToCheck) {
               const p = next.players[s];
-              p.hand = p.hand || [];
+              p.hand = normalizeArray(p.hand);
               if (p.hand.length === 0 && p.finishedOrder === null) {
                 next.winnersCount = (next.winnersCount || 0) + 1;
                 p.finishedOrder = next.winnersCount;
@@ -767,47 +783,71 @@
       }
 
       // ---------------------------------------------------------
-      // 5. AI BOT LOGIC
+      // 5. AI BOT LOGIC (VARIED SELECTION, NO REPEATED SAME CARD/RANK)
       // ---------------------------------------------------------
+      function pickVariedOption(options) {
+        if (!options || options.length === 0) return null;
+        if (options.length === 1) return options[0];
+
+        const filtered = options.filter(c => c.id !== lastAiCardId && c.rank !== lastAiRank);
+        const pool = filtered.length > 0
+          ? filtered
+          : options.filter(c => c.id !== lastAiCardId);
+        const candidates = pool.length > 0 ? pool : options;
+        return candidates[Math.floor(Math.random() * candidates.length)];
+      }
+
       function scheduleBotMoveIfNeeded() {
         clearTimeout(aiTimeout);
         if (!gameState || gameState.status !== 'playing') return;
         if (mode === 'online' && gameState.hostUid !== myUid) return;
 
-        const current = gameState.players[gameState.turnSeat];
+        const players = normalizeArray(gameState.players);
+        const current = players[gameState.turnSeat];
         if (!current || !current.isBot) return;
 
         aiTimeout = setTimeout(() => {
           if (!gameState || gameState.status !== 'playing') return;
-          const bot = gameState.players[gameState.turnSeat];
+          const curPlayers = normalizeArray(gameState.players);
+          const bot = curPlayers[gameState.turnSeat];
           if (!bot || !bot.isBot) return;
 
           const playableIds = Array.from(computePlayableIds(gameState, bot.seat));
           if (playableIds.length === 0) return;
 
-          const options = (bot.hand || []).filter(c => playableIds.includes(c.id));
+          const options = normalizeArray(bot.hand).filter(c => playableIds.includes(c.id));
           let pick = options[0];
 
-          if (gameState.isFirstTurnOfGame) {
-            pick = options.find(c => c.id === 'AS') || options[0];
-          } else if (!gameState.ledSuit || !gameState.trick || gameState.trick.length === 0) {
-            pick = [...options].sort((a, b) => a.rank - b.rank)[0];
+          const trick = normalizeArray(gameState.trick);
+
+          if (gameState.isFirstTurnOfGame && trick.length === 0) {
+            pick = options.find(c => c.id === 'AS') || pickVariedOption(options);
+          } else if (!gameState.ledSuit || trick.length === 0) {
+            const lowPool = [...options].sort((a, b) => a.rank - b.rank).slice(0, Math.min(3, options.length));
+            pick = pickVariedOption(lowPool);
           } else if (options[0].suit === gameState.ledSuit) {
-            const topOnTable = gameState.trick
+            const topOnTable = trick
               .filter(t => t.card.suit === gameState.ledSuit)
               .reduce((m, t) => Math.max(m, t.card.rank), 0);
 
-            const safeUnder = options.filter(c => c.rank < topOnTable).sort((a, b) => b.rank - a.rank);
+            const safeUnder = options.filter(c => c.rank < topOnTable);
             if (safeUnder.length > 0) {
-              pick = safeUnder[0];
+              pick = pickVariedOption(safeUnder);
             } else {
               const asc = [...options].sort((a, b) => a.rank - b.rank);
-              pick = (gameState.trick.length === gameState.expectedCount - 1) ? asc[0] : asc[asc.length - 1];
+              const edgePool = (trick.length === gameState.expectedCount - 1)
+                ? asc.slice(0, Math.min(2, asc.length))
+                : asc.slice(Math.max(0, asc.length - 2));
+              pick = pickVariedOption(edgePool);
             }
           } else {
-            pick = [...options].sort((a, b) => b.rank - a.rank)[0];
+            const desc = [...options].sort((a, b) => b.rank - a.rank);
+            const highPool = desc.slice(0, Math.min(3, desc.length));
+            pick = pickVariedOption(highPool);
           }
 
+          lastAiCardId = pick.id;
+          lastAiRank = pick.rank;
           playCardAction(bot.seat, pick.id);
         }, 780);
       }
@@ -834,8 +874,8 @@
 
       function handleStateRender() {
         if (!gameState) return;
-        gameState.trick = gameState.trick || [];
-        gameState.players = gameState.players || [];
+        gameState.trick = normalizeArray(gameState.trick);
+        gameState.players = normalizeArray(gameState.players);
 
         if (gameState.lastEvent && gameState.lastEvent.ts !== lastProcessedEventTs) {
           lastProcessedEventTs = gameState.lastEvent.ts;
@@ -873,6 +913,7 @@
 
       function renderTableUI() {
         if (!gameState) return;
+        const players = normalizeArray(gameState.players);
 
         document.getElementById('status-banner').textContent = gameState.statusText || '';
 
@@ -888,9 +929,9 @@
         }
 
         for (let s = 0; s < 4; s++) {
-          const p = gameState.players[s];
+          const p = players[s];
           if (!p) continue;
-          const handLen = (p.hand || []).length;
+          const handLen = normalizeArray(p.hand).length;
           const slot = getVisualSlot(s);
           const box = document.getElementById(`box-seat-${slot}`);
           const nameEl = document.getElementById(`name-seat-${slot}`);
@@ -920,7 +961,7 @@
           document.getElementById(`trick-${slot}`).innerHTML = '';
         });
 
-        (gameState.trick || []).forEach(entry => {
+        normalizeArray(gameState.trick).forEach(entry => {
           const slot = getVisualSlot(entry.seat);
           const target = document.getElementById(`trick-${slot}`);
           target.appendChild(buildCardDOM(entry.card, { isTrick: true }));
@@ -933,9 +974,10 @@
         const container = document.getElementById('my-hand-container');
         container.innerHTML = '';
 
-        const me = gameState.players[mySeat] || gameState.players[0];
+        const players = normalizeArray(gameState.players);
+        const me = players[mySeat] || players[0];
         if (!me) return;
-        me.hand = me.hand || [];
+        const cards = normalizeArray(me.hand);
 
         const isMyTurn = gameState.status === 'playing' && gameState.turnSeat === mySeat;
         const playable = computePlayableIds(gameState, mySeat);
@@ -951,10 +993,10 @@
         }
 
         if (isMyTurn) {
-          if (gameState.isFirstTurnOfGame) {
+          if (gameState.isFirstTurnOfGame && normalizeArray(gameState.trick).length === 0) {
             hintEl.textContent = '👉 Akpui ♠️ chiah a den theih! Thlang la deng rawh.';
           } else if (gameState.ledSuit) {
-            const hasSuit = me.hand.some(c => c.suit === gameState.ledSuit);
+            const hasSuit = cards.some(c => c.suit === gameState.ledSuit);
             hintEl.textContent = hasSuit
               ? `🔒 ${SUIT_INFO[gameState.ledSuit].symbol} rawng i nei — rawng dang a in-lock vek.`
               : `🔥 ${SUIT_INFO[gameState.ledSuit].symbol} i nei lo! Card duh duh deng rawh (An Bawk dawn!).`;
@@ -965,7 +1007,6 @@
           hintEl.textContent = '';
         }
 
-        const cards = me.hand;
         if (cards.length === 0) {
           actionBar.classList.add('hidden');
           actionBar.classList.remove('flex');
@@ -1002,7 +1043,7 @@
               return;
             }
             if (!canPlay) {
-              showToast(gameState.isFirstTurnOfGame
+              showToast(gameState.isFirstTurnOfGame && normalizeArray(gameState.trick).length === 0
                 ? 'Akpui ♠️ deng hmasa ber rawh!'
                 : `Rawng inang (${SUIT_INFO[gameState.ledSuit].symbol}) i nei, rawng dang a den theih loh!`);
               return;
@@ -1084,6 +1125,8 @@
         roomCode = null;
         selectedCardId = null;
         lastProcessedEventTs = 0;
+        lastAiCardId = null;
+        lastAiRank = null;
 
         const playerName = getEnteredName();
         const roster = [
@@ -1135,7 +1178,7 @@
           }
 
           if (data.status === 'lobby') {
-            const lobbyPlayers = data.lobbyPlayers || [];
+            const lobbyPlayers = normalizeArray(data.lobbyPlayers);
             if (!lobbyPlayers.some(p => p.uid === myUid)) {
               if (lobbyPlayers.length >= 4) {
                 showToast('Room a khat tawh (Mi 4 an kim tawh)!');
@@ -1148,15 +1191,17 @@
             }
             startOnlineSession(code, data);
           } else {
-            const existingSeat = (data.players || []).findIndex(p => p.uid === myUid);
+            const players = normalizeArray(data.players);
+            const existingSeat = players.findIndex(p => p.uid === myUid);
             if (existingSeat !== -1) {
               startOnlineSession(code, data);
             } else {
-              const botIdx = (data.players || []).findIndex(p => p.isBot);
+              const botIdx = players.findIndex(p => p.isBot);
               if (botIdx !== -1) {
-                data.players[botIdx].uid = myUid;
-                data.players[botIdx].name = getEnteredName();
-                data.players[botIdx].isBot = false;
+                players[botIdx].uid = myUid;
+                players[botIdx].name = getEnteredName();
+                players[botIdx].isBot = false;
+                data.players = players;
                 data.updatedAt = Date.now();
                 await rtdbWrite(code, data);
                 startOnlineSession(code, data);
@@ -1196,7 +1241,7 @@
           return;
         }
 
-        const players = data.players || [];
+        const players = normalizeArray(data.players);
         const seatIdx = players.findIndex(p => p.uid === myUid);
         mySeat = seatIdx !== -1 ? seatIdx : 0;
 
@@ -1230,7 +1275,7 @@
         const grid = document.getElementById('lobby-seats-grid');
         grid.innerHTML = '';
         const aiNames = ['Thangtea (AI)', 'Mawii (AI)', 'Rema (AI)', 'Sanga (AI)'];
-        const lobbyPlayers = data.lobbyPlayers || [];
+        const lobbyPlayers = normalizeArray(data.lobbyPlayers);
 
         for (let i = 0; i < 4; i++) {
           const human = lobbyPlayers[i];
@@ -1268,7 +1313,7 @@
         try {
           const data = await rtdbRead(roomCode);
           if (!data) return;
-          const lobbyPlayers = data.lobbyPlayers || [];
+          const lobbyPlayers = normalizeArray(data.lobbyPlayers);
           const aiNames = ['Thangtea (AI)', 'Mawii (AI)', 'Rema (AI)', 'Sanga (AI)'];
 
           const fullRoster = [];
@@ -1293,7 +1338,7 @@
       function openPodiumModal() {
         const list = document.getElementById('podium-container');
         list.innerHTML = '';
-        const ranked = [...(gameState.players || [])].sort((a, b) => (a.finishedOrder || 4) - (b.finishedOrder || 4));
+        const ranked = [...normalizeArray(gameState.players)].sort((a, b) => (a.finishedOrder || 4) - (b.finishedOrder || 4));
         const styles = {
           1: { label: '1st — CHAK BER 🥇', cls: 'bg-amber-400/20 border-amber-400/50 text-amber-300' },
           2: { label: '2nd — A HIM 🥈', cls: 'bg-emerald-500/20 border-emerald-400/40 text-emerald-200' },
@@ -1314,7 +1359,7 @@
                 <div class="text-[11px] font-bold">${st.label}</div>
               </div>
             </div>
-            <span class="text-xs font-mono font-bold opacity-80">${(p.hand || []).length} cards</span>
+            <span class="text-xs font-mono font-bold opacity-80">${normalizeArray(p.hand).length} cards</span>
           `;
           list.appendChild(item);
         });
@@ -1387,7 +1432,7 @@
         if (mode === 'solo') {
           startSoloMatch();
         } else if (mode === 'online' && gameState && gameState.hostUid === myUid) {
-          const roster = gameState.players.map(p => ({ uid: p.uid, name: p.name, isBot: p.isBot }));
+          const roster = normalizeArray(gameState.players).map(p => ({ uid: p.uid, name: p.name, isBot: p.isBot }));
           const fresh = createNewMatchState(roster);
           fresh.roomCode = roomCode;
           await saveState(fresh);
