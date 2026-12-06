@@ -438,14 +438,28 @@
         return Array.isArray(val) ? val : Object.values(val);
       }
 
+      function normalizeSuitCode(raw) {
+        const s = String(raw || '').trim().toUpperCase();
+        if (s === 'S' || s === '♠' || s === 'SPADES' || s === 'SPADE') return 'S';
+        if (s === 'H' || s === '♥' || s === 'HEARTS' || s === 'HEART') return 'H';
+        if (s === 'C' || s === '♣' || s === 'CLUBS' || s === 'CLUB') return 'C';
+        if (s === 'D' || s === '♦' || s === 'DIAMONDS' || s === 'DIAMOND') return 'D';
+        return '';
+      }
+
       function normalizeCard(c) {
         if (!c || typeof c !== 'object') return null;
-        const suit = String(c.suit || '').toUpperCase();
-        const rank = Number(c.rank);
+        const suit = normalizeSuitCode(c.suit);
+        let rank = Number(c.rank);
+        const rawLbl = String(c.label || '').trim().toUpperCase();
+        if ((!rank || Number.isNaN(rank)) && rawLbl) {
+          const foundByLbl = RANKS.find(r => r.lbl === rawLbl);
+          if (foundByLbl) rank = foundByLbl.val;
+        }
         const rObj = RANKS.find(r => r.val === rank);
-        const label = String(c.label || (rObj ? rObj.lbl : ''));
-        const id = String(c.id || (label + suit));
-        if (!suit || !label) return null;
+        const label = rawLbl || (rObj ? rObj.lbl : '');
+        if (!suit || !label || !rank) return null;
+        const id = `${label}${suit}`;
         return { id, suit, rank, label };
       }
 
@@ -456,7 +470,7 @@
       function isAkpui(card) {
         const nc = normalizeCard(card);
         if (!nc) return false;
-        return nc.id === 'AS' || (nc.suit === 'S' && (nc.rank === 14 || nc.label === 'A'));
+        return nc.id === 'AS' || (nc.suit === 'S' && nc.rank === 14);
       }
 
       function getPlayerBySeat(players, seatIdx) {
@@ -478,7 +492,7 @@
         const deck = [];
         for (const s of SUITS) {
           for (const r of RANKS) {
-            deck.push({ id: r.lbl + s, suit: s, rank: r.val, label: r.lbl });
+            deck.push({ id: `${r.lbl}${s}`, suit: s, rank: r.val, label: r.lbl });
           }
         }
         for (let i = deck.length - 1; i > 0; i--) {
@@ -649,11 +663,12 @@
           return new Set([akpuiCard.id]);
         }
 
-        if (!st.ledSuit || trick.length === 0) {
+        const ledSuitNorm = normalizeSuitCode(st.ledSuit);
+        if (!ledSuitNorm || trick.length === 0) {
           return new Set(hand.map(c => c.id));
         }
 
-        const matching = hand.filter(c => c.suit === st.ledSuit);
+        const matching = hand.filter(c => normalizeSuitCode(c.suit) === ledSuitNorm);
         if (matching.length > 0) {
           return new Set(matching.map(c => c.id));
         }
@@ -678,12 +693,14 @@
         const targetSeat = Number(seatIdx);
         if (Number(gameState.turnSeat) !== targetSeat) return;
 
+        const cleanCardId = String(cardId || '').trim().toUpperCase();
         const playable = computePlayableIds(gameState, targetSeat);
-        if (!playable.has(cardId)) {
+        if (!playable.has(cleanCardId)) {
           if (targetSeat === Number(mySeat)) {
+            const ledSuitNorm = normalizeSuitCode(gameState.ledSuit);
             showToast(gameState.isFirstTurnOfGame && (!gameState.trick || normalizeArray(gameState.trick).length === 0)
               ? 'Akpui ♠ deng hmasa ber rawh!'
-              : `Rawng inang (${SUIT_INFO[gameState.ledSuit].symbol}) i nei, rawng dang a den theih loh!`);
+              : `Rawng inang (${ledSuitNorm && SUIT_INFO[ledSuitNorm] ? SUIT_INFO[ledSuitNorm].symbol : ''}) i nei, rawng dang a den theih loh!`);
           }
           return;
         }
@@ -702,7 +719,7 @@
         const player = getPlayerBySeat(next.players, targetSeat);
         if (!player) return;
         player.hand = normalizeHand(player.hand);
-        const cIndex = player.hand.findIndex(c => c.id === cardId);
+        const cIndex = player.hand.findIndex(c => c.id === cleanCardId);
         if (cIndex === -1) return;
 
         const [card] = player.hand.splice(cIndex, 1);
@@ -712,6 +729,9 @@
           next.expectedCount = next.players.filter(p => p.finishedOrder === null).length;
         }
 
+        const currentLedSuit = normalizeSuitCode(next.ledSuit) || card.suit;
+        next.ledSuit = currentLedSuit;
+
         next.trick.push({ seat: targetSeat, card });
         next.isFirstTurnOfGame = false;
         if (targetSeat === Number(mySeat)) selectedCardId = null;
@@ -720,10 +740,10 @@
         let nextTarget = null;
         let nextCutter = null;
 
-        if (card.suit !== next.ledSuit) {
+        if (card.suit !== currentLedSuit) {
           next.status = 'resolving';
           const highestLed = next.trick
-            .filter(t => t.card.suit === next.ledSuit)
+            .filter(t => t.card.suit === currentLedSuit)
             .reduce((best, cur) => (cur.card.rank > best.card.rank ? cur : best));
 
           const victim = getPlayerBySeat(next.players, highestLed.seat);
@@ -735,7 +755,7 @@
         } else if (next.trick.length >= next.expectedCount) {
           next.status = 'resolving';
           const winnerEntry = next.trick
-            .filter(t => t.card.suit === next.ledSuit)
+            .filter(t => t.card.suit === currentLedSuit)
             .reduce((best, cur) => (cur.card.rank > best.card.rank ? cur : best));
 
           const winner = getPlayerBySeat(next.players, winnerEntry.seat);
@@ -750,7 +770,7 @@
           }
           const nextSeat = findNextActiveSeat(next.players, targetSeat);
           next.turnSeat = nextSeat;
-          next.statusText = `${getPlayerBySeat(next.players, nextSeat).name} den hun (${SUIT_INFO[next.ledSuit].symbol} zui rawh)`;
+          next.statusText = `${getPlayerBySeat(next.players, nextSeat).name} den hun (${SUIT_INFO[currentLedSuit].symbol} zui rawh)`;
         }
 
         await saveState(next);
@@ -878,15 +898,16 @@
           let pick = options[0];
           const trick = normalizeArray(gameState.trick);
           const akpuiOption = options.find(c => isAkpui(c)) || botHand.find(c => isAkpui(c));
+          const ledSuitNorm = normalizeSuitCode(gameState.ledSuit);
 
           if (akpuiOption && gameState.isFirstTurnOfGame && trick.length === 0) {
             pick = akpuiOption;
-          } else if (!gameState.ledSuit || trick.length === 0) {
+          } else if (!ledSuitNorm || trick.length === 0) {
             const lowPool = [...options].sort((a, b) => a.rank - b.rank).slice(0, Math.min(3, options.length));
             pick = pickVariedOption(lowPool);
-          } else if (options[0].suit === gameState.ledSuit) {
+          } else if (options[0].suit === ledSuitNorm) {
             const topOnTable = trick
-              .filter(t => t.card && t.card.suit === gameState.ledSuit)
+              .filter(t => t.card && normalizeSuitCode(t.card.suit) === ledSuitNorm)
               .reduce((m, t) => Math.max(m, Number(t.card.rank || 0)), 0);
 
             const safeUnder = options.filter(c => c.rank < topOnTable);
@@ -992,12 +1013,13 @@
         document.getElementById('status-banner').textContent = gameState.statusText || '';
 
         const pill = document.getElementById('led-suit-pill');
-        if (gameState.ledSuit && SUIT_INFO[gameState.ledSuit]) {
+        const ledSuitNorm = normalizeSuitCode(gameState.ledSuit);
+        if (ledSuitNorm && SUIT_INFO[ledSuitNorm]) {
           pill.classList.remove('hidden');
           pill.classList.add('flex');
-          document.getElementById('led-suit-icon').textContent = SUIT_INFO[gameState.ledSuit].symbol;
-          document.getElementById('led-suit-icon').style.color = SUIT_INFO[gameState.ledSuit].colorHex;
-          document.getElementById('led-suit-text').textContent = SUIT_INFO[gameState.ledSuit].name;
+          document.getElementById('led-suit-icon').textContent = SUIT_INFO[ledSuitNorm].symbol;
+          document.getElementById('led-suit-icon').style.color = SUIT_INFO[ledSuitNorm].colorHex;
+          document.getElementById('led-suit-text').textContent = SUIT_INFO[ledSuitNorm].name;
         } else {
           pill.classList.add('hidden');
           pill.classList.remove('flex');
@@ -1060,6 +1082,7 @@
         const hintEl = document.getElementById('helper-hint');
         const actionBar = document.getElementById('action-buttons-bar');
         const playBtn = document.getElementById('btn-play-card');
+        const ledSuitNorm = normalizeSuitCode(gameState.ledSuit);
 
         if (me.finishedOrder !== null && me.finishedOrder !== undefined) {
           hintEl.textContent = `🎉 I him tawh (#${me.finishedOrder})! Midang khelh zawh nghah rawh.`;
@@ -1071,11 +1094,11 @@
         if (isMyTurn) {
           if (gameState.isFirstTurnOfGame && normalizeArray(gameState.trick).length === 0) {
             hintEl.textContent = '👉 Akpui ♠ chiah a den theih! Thlang la deng rawh.';
-          } else if (gameState.ledSuit) {
-            const hasSuit = cards.some(c => c.suit === gameState.ledSuit);
+          } else if (ledSuitNorm) {
+            const hasSuit = cards.some(c => c.suit === ledSuitNorm);
             hintEl.textContent = hasSuit
-              ? `🔒 ${SUIT_INFO[gameState.ledSuit].symbol} rawng i nei — rawng dang a in-lock vek.`
-              : `🔥 ${SUIT_INFO[gameState.ledSuit].symbol} i nei lo! Card duh duh deng rawh (An Bawk dawn!).`;
+              ? `🔒 ${SUIT_INFO[ledSuitNorm].symbol} rawng i nei — rawng dang a in-lock vek.`
+              : `🔥 ${SUIT_INFO[ledSuitNorm].symbol} i nei lo! Card duh duh deng rawh (An Bawk dawn!).`;
           } else {
             hintEl.textContent = '👉 I den hmasak hun a ni — card duh duh thlang rawh.';
           }
@@ -1134,7 +1157,7 @@
         if (!cardEl || !gameState) return;
         e.stopPropagation();
 
-        const cardId = cardEl.dataset.cardId;
+        const cardId = String(cardEl.dataset.cardId || '').trim().toUpperCase();
         if (!cardId) return;
 
         const me = getCurrentHumanPlayer();
@@ -1143,6 +1166,7 @@
 
         const isMyTurn = gameState.status === 'playing' && Number(gameState.turnSeat) === Number(me.seat);
         const playable = computePlayableIds(gameState, me.seat);
+        const ledSuitNorm = normalizeSuitCode(gameState.ledSuit);
 
         if (!isMyTurn) {
           showToast('I den hun a la ni lo!');
@@ -1151,7 +1175,7 @@
         if (!playable.has(cardId)) {
           showToast(gameState.isFirstTurnOfGame && normalizeArray(gameState.trick).length === 0
             ? 'Akpui ♠ deng hmasa ber rawh!'
-            : `Rawng inang (${SUIT_INFO[gameState.ledSuit].symbol}) i nei, rawng dang a den theih loh!`);
+            : `Rawng inang (${ledSuitNorm && SUIT_INFO[ledSuitNorm] ? SUIT_INFO[ledSuitNorm].symbol : ''}) i nei, rawng dang a den theih loh!`);
           return;
         }
 
