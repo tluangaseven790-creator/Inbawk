@@ -438,6 +438,27 @@
         return Array.isArray(val) ? val : Object.values(val);
       }
 
+      function normalizeCard(c) {
+        if (!c || typeof c !== 'object') return null;
+        const suit = String(c.suit || '').toUpperCase();
+        const rank = Number(c.rank);
+        const rObj = RANKS.find(r => r.val === rank);
+        const label = String(c.label || (rObj ? rObj.lbl : ''));
+        const id = String(c.id || (label + suit));
+        if (!suit || !label) return null;
+        return { id, suit, rank, label };
+      }
+
+      function normalizeHand(hand) {
+        return normalizeArray(hand).map(normalizeCard).filter(Boolean);
+      }
+
+      function isAkpui(card) {
+        const nc = normalizeCard(card);
+        if (!nc) return false;
+        return nc.id === 'AS' || (nc.suit === 'S' && (nc.rank === 14 || nc.label === 'A'));
+      }
+
       function getPlayerBySeat(players, seatIdx) {
         const list = normalizeArray(players);
         return list.find(p => Number(p.seat) === Number(seatIdx)) || list[seatIdx] || null;
@@ -459,7 +480,7 @@
 
       function sortCards(cards) {
         const order = { S: 0, H: 1, C: 2, D: 3 };
-        return [...normalizeArray(cards)].sort((a, b) => {
+        return normalizeHand(cards).sort((a, b) => {
           if (order[a.suit] !== order[b.suit]) return order[a.suit] - order[b.suit];
           return b.rank - a.rank;
         });
@@ -581,7 +602,7 @@
 
         let starterSeat = 0;
         for (const p of players) {
-          if (p.hand.some(c => c.id === 'AS')) {
+          if (p.hand.some(c => isAkpui(c))) {
             starterSeat = p.seat;
             break;
           }
@@ -610,11 +631,12 @@
         if (!p || p.finishedOrder !== null) return new Set();
         if (st.status !== 'playing' || Number(st.turnSeat) !== Number(seatIdx)) return new Set();
 
-        const hand = normalizeArray(p.hand);
+        const hand = normalizeHand(p.hand);
         const trick = normalizeArray(st.trick);
+        const akpuiCard = hand.find(c => isAkpui(c));
 
-        if (st.isFirstTurnOfGame && trick.length === 0 && hand.some(c => c.id === 'AS')) {
-          return new Set(['AS']);
+        if (st.isFirstTurnOfGame && trick.length === 0 && akpuiCard) {
+          return new Set([akpuiCard.id]);
         }
 
         if (!st.ledSuit || trick.length === 0) {
@@ -634,7 +656,7 @@
         for (let step = 1; step <= 4; step++) {
           const s = (Number(fromSeat) + step) % 4;
           const pl = getPlayerBySeat(list, s);
-          if (pl && pl.finishedOrder === null && normalizeArray(pl.hand).length > 0) {
+          if (pl && pl.finishedOrder === null && normalizeHand(pl.hand).length > 0) {
             return s;
           }
         }
@@ -648,7 +670,7 @@
         const playable = computePlayableIds(gameState, seatIdx);
         if (!playable.has(cardId)) {
           if (Number(seatIdx) === Number(mySeat)) {
-            showToast(gameState.isFirstTurnOfGame && (!gameState.trick || gameState.trick.length === 0)
+            showToast(gameState.isFirstTurnOfGame && (!gameState.trick || normalizeArray(gameState.trick).length === 0)
               ? 'Akpui ♠ deng hmasa ber rawh!'
               : `Rawng inang (${SUIT_INFO[gameState.ledSuit].symbol}) i nei, rawng dang a den theih loh!`);
           }
@@ -659,13 +681,16 @@
         next.players = normalizeArray(next.players).map((pl, idx) => ({
           ...pl,
           seat: typeof pl.seat === 'number' ? pl.seat : idx,
-          hand: normalizeArray(pl.hand)
+          hand: normalizeHand(pl.hand)
         }));
-        next.trick = normalizeArray(next.trick);
+        next.trick = normalizeArray(next.trick).map(t => ({
+          seat: Number(t.seat),
+          card: normalizeCard(t.card)
+        })).filter(t => t.card);
 
         const player = getPlayerBySeat(next.players, seatIdx);
         if (!player) return;
-        player.hand = normalizeArray(player.hand);
+        player.hand = normalizeHand(player.hand);
         const cIndex = player.hand.findIndex(c => c.id === cardId);
         if (cIndex === -1) return;
 
@@ -731,20 +756,23 @@
           next.players = normalizeArray(next.players).map((pl, idx) => ({
             ...pl,
             seat: typeof pl.seat === 'number' ? pl.seat : idx,
-            hand: normalizeArray(pl.hand)
+            hand: normalizeHand(pl.hand)
           }));
-          next.trick = normalizeArray(next.trick);
+          next.trick = normalizeArray(next.trick).map(t => ({
+            seat: Number(t.seat),
+            card: normalizeCard(t.card)
+          })).filter(t => t.card);
 
           if (kind === 'bawk') {
             const victim = getPlayerBySeat(next.players, targetSeat);
-            victim.hand = normalizeArray(victim.hand);
+            victim.hand = normalizeHand(victim.hand);
             const picked = next.trick.map(t => t.card);
             victim.hand = sortCards([...victim.hand, ...picked]);
             victim.finishedOrder = null;
 
             if (cutterSeat !== null) {
               const cutter = getPlayerBySeat(next.players, cutterSeat);
-              cutter.hand = normalizeArray(cutter.hand);
+              cutter.hand = normalizeHand(cutter.hand);
               if (cutter.hand.length === 0 && cutter.finishedOrder === null) {
                 next.winnersCount = (next.winnersCount || 0) + 1;
                 cutter.finishedOrder = next.winnersCount;
@@ -764,7 +792,7 @@
             for (const s of orderToCheck) {
               const p = getPlayerBySeat(next.players, s);
               if (!p) continue;
-              p.hand = normalizeArray(p.hand);
+              p.hand = normalizeHand(p.hand);
               if (p.hand.length === 0 && p.finishedOrder === null) {
                 next.winnersCount = (next.winnersCount || 0) + 1;
                 p.finishedOrder = next.winnersCount;
@@ -829,23 +857,26 @@
           const bot = getPlayerBySeat(gameState.players, gameState.turnSeat);
           if (!bot || !bot.isBot) return;
 
+          const botHand = normalizeHand(bot.hand);
           const playableIds = Array.from(computePlayableIds(gameState, bot.seat));
           if (playableIds.length === 0) return;
 
-          const options = normalizeArray(bot.hand).filter(c => playableIds.includes(c.id));
+          const options = botHand.filter(c => playableIds.includes(c.id));
+          if (options.length === 0) return;
+
           let pick = options[0];
-
           const trick = normalizeArray(gameState.trick);
+          const akpuiOption = options.find(c => isAkpui(c)) || botHand.find(c => isAkpui(c));
 
-          if (gameState.isFirstTurnOfGame && trick.length === 0) {
-            pick = options.find(c => c.id === 'AS') || pickVariedOption(options);
+          if (akpuiOption && gameState.isFirstTurnOfGame && trick.length === 0) {
+            pick = akpuiOption;
           } else if (!gameState.ledSuit || trick.length === 0) {
             const lowPool = [...options].sort((a, b) => a.rank - b.rank).slice(0, Math.min(3, options.length));
             pick = pickVariedOption(lowPool);
           } else if (options[0].suit === gameState.ledSuit) {
             const topOnTable = trick
-              .filter(t => t.card.suit === gameState.ledSuit)
-              .reduce((m, t) => Math.max(m, t.card.rank), 0);
+              .filter(t => t.card && t.card.suit === gameState.ledSuit)
+              .reduce((m, t) => Math.max(m, Number(t.card.rank || 0)), 0);
 
             const safeUnder = options.filter(c => c.rank < topOnTable);
             if (safeUnder.length > 0) {
@@ -863,6 +894,7 @@
             pick = pickVariedOption(highPool);
           }
 
+          if (!pick) return;
           lastAiCardId = pick.id;
           lastAiRank = pick.rank;
           playCardAction(bot.seat, pick.id);
@@ -873,7 +905,7 @@
       // 6. STATE PERSISTENCE (SOLO LOCAL vs REALTIME DATABASE)
       // ---------------------------------------------------------
       async function saveState(newState) {
-        const nextRev = ((gameState && gameState.rev) || 0) + 1;
+        const nextRev = ((gameState && Number(gameState.rev)) || 0) + 1;
         newState.rev = nextRev;
         newState.updatedAt = Date.now();
         lastSyncedRev = nextRev;
@@ -895,11 +927,14 @@
 
       function handleStateRender() {
         if (!gameState) return;
-        gameState.trick = normalizeArray(gameState.trick);
+        gameState.trick = normalizeArray(gameState.trick).map(t => ({
+          seat: Number(t.seat),
+          card: normalizeCard(t.card)
+        })).filter(t => t.card);
         gameState.players = normalizeArray(gameState.players).map((pl, idx) => ({
           ...pl,
           seat: typeof pl.seat === 'number' ? pl.seat : idx,
-          hand: normalizeArray(pl.hand)
+          hand: normalizeHand(pl.hand)
         }));
 
         if (gameState.lastEvent && gameState.lastEvent.ts !== lastProcessedEventTs) {
@@ -957,7 +992,7 @@
         for (let s = 0; s < 4; s++) {
           const p = getPlayerBySeat(players, s);
           if (!p) continue;
-          const handLen = normalizeArray(p.hand).length;
+          const handLen = normalizeHand(p.hand).length;
           const slot = getVisualSlot(s);
           const box = document.getElementById(`box-seat-${slot}`);
           const nameEl = document.getElementById(`name-seat-${slot}`);
@@ -988,6 +1023,7 @@
         });
 
         normalizeArray(gameState.trick).forEach(entry => {
+          if (!entry || !entry.card) return;
           const slot = getVisualSlot(entry.seat);
           const target = document.getElementById(`trick-${slot}`);
           target.appendChild(buildCardDOM(entry.card, { isTrick: true }));
@@ -1003,7 +1039,7 @@
         const players = normalizeArray(gameState.players);
         const me = getPlayerBySeat(players, mySeat) || players[0];
         if (!me) return;
-        const cards = normalizeArray(me.hand);
+        const cards = normalizeHand(me.hand);
 
         const isMyTurn = gameState.status === 'playing' && Number(gameState.turnSeat) === Number(me.seat);
         const playable = computePlayableIds(gameState, me.seat);
@@ -1110,7 +1146,8 @@
       });
 
       function buildCardDOM(card, opts = {}) {
-        const meta = SUIT_INFO[card.suit] || SUIT_INFO.S;
+        const nc = normalizeCard(card) || { id: 'AS', suit: 'S', rank: 14, label: 'A' };
+        const meta = SUIT_INFO[nc.suit] || SUIT_INFO.S;
         const div = document.createElement('div');
         if (opts.isTrick) {
           div.className = `game-card trick-card-anim w-14 h-20 sm:w-16 sm:h-24 p-1.5 pointer-events-none ${meta.textClass}`;
@@ -1124,12 +1161,12 @@
         div.style.color = meta.colorHex;
         div.innerHTML = `
           <div class="flex flex-col items-start leading-none" style="color:${meta.colorHex}">
-            <span class="text-xs sm:text-sm font-black tracking-tighter" style="color:${meta.colorHex}">${card.label}</span>
+            <span class="text-xs sm:text-sm font-black tracking-tighter" style="color:${meta.colorHex}">${nc.label}</span>
             <span class="text-sm sm:text-base font-black" style="color:${meta.colorHex}">${meta.char}</span>
           </div>
           <div class="self-center text-2xl sm:text-3xl font-black leading-none" style="color:${meta.colorHex}">${meta.char}</div>
           <div class="flex flex-col items-end leading-none rotate-180" style="color:${meta.colorHex}">
-            <span class="text-xs sm:text-sm font-black tracking-tighter" style="color:${meta.colorHex}">${card.label}</span>
+            <span class="text-xs sm:text-sm font-black tracking-tighter" style="color:${meta.colorHex}">${nc.label}</span>
             <span class="text-sm sm:text-base font-black" style="color:${meta.colorHex}">${meta.char}</span>
           </div>
         `;
@@ -1294,19 +1331,24 @@
         const players = normalizeArray(data.players).map((pl, idx) => ({
           ...pl,
           seat: typeof pl.seat === 'number' ? pl.seat : idx,
-          hand: normalizeArray(pl.hand)
+          hand: normalizeHand(pl.hand)
         }));
         const matched = players.find(p => p.uid === myUid);
         mySeat = matched ? Number(matched.seat) : 0;
 
         const incomingRev = Number(data.rev || 0);
-        if (force || !gameState || incomingRev >= lastSyncedRev) {
-          if (force || !gameState || incomingRev > lastSyncedRev) {
-            lastSyncedRev = incomingRev;
-            gameState = { ...data, players };
-            showView('view-table');
-            handleStateRender();
-          }
+        if (force || !gameState || incomingRev > lastSyncedRev) {
+          lastSyncedRev = incomingRev;
+          gameState = {
+            ...data,
+            players,
+            trick: normalizeArray(data.trick).map(t => ({
+              seat: Number(t.seat),
+              card: normalizeCard(t.card)
+            })).filter(t => t.card)
+          };
+          showView('view-table');
+          handleStateRender();
         }
       }
 
@@ -1384,7 +1426,12 @@
           }
           const initial = createNewMatchState(fullRoster);
           initial.roomCode = roomCode;
-          await saveState(initial);
+          mySeat = 0;
+          lastSyncedRev = initial.rev || 1;
+          gameState = initial;
+          showView('view-table');
+          handleStateRender();
+          await rtdbWrite(roomCode, initial);
         } catch (err) {
           showToast('Game tan laiin buaina a awm.');
         }
@@ -1414,7 +1461,7 @@
                 <div class="text-[11px] font-bold">${st.label}</div>
               </div>
             </div>
-            <span class="text-xs font-mono font-bold opacity-80">${normalizeArray(p.hand).length} cards</span>
+            <span class="text-xs font-mono font-bold opacity-80">${normalizeHand(p.hand).length} cards</span>
           `;
           list.appendChild(item);
         });
