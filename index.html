@@ -114,23 +114,23 @@
 
     <div class="flex items-center gap-1.5 sm:gap-2">
       <!-- Room Code Pill (Online Only) -->
-      <button id="btn-room-pill" type="button" class="hidden items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-400/20 border border-amber-400/40 text-amber-200 text-xs font-bold">
+      <button id="btn-room-pill" type="button" class="hidden items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-400/20 border border-amber-400/40 text-amber-200 text-xs font-bold cursor-pointer">
         <span>Room:</span>
         <span id="header-room-code" class="font-mono tracking-wider text-amber-300">----</span>
       </button>
 
       <!-- Sound Toggle -->
-      <button id="btn-sound-toggle" type="button" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm transition" title="Sound On/Off">
+      <button id="btn-sound-toggle" type="button" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm transition cursor-pointer" title="Sound On/Off">
         🔊
       </button>
 
       <!-- Rules Modal Trigger -->
-      <button id="btn-open-rules" type="button" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-emerald-100 border border-white/10 transition">
+      <button id="btn-open-rules" type="button" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-emerald-100 border border-white/10 transition cursor-pointer">
         📜 Dan
       </button>
 
       <!-- Exit / Menu Button -->
-      <button id="btn-exit-game" type="button" class="hidden px-2.5 py-1.5 rounded-xl bg-rose-600/85 hover:bg-rose-600 text-xs font-bold text-white transition">
+      <button id="btn-exit-game" type="button" class="hidden px-2.5 py-1.5 rounded-xl bg-rose-600/85 hover:bg-rose-600 text-xs font-bold text-white transition cursor-pointer">
         Chhuak
       </button>
     </div>
@@ -209,7 +209,7 @@
           <span class="text-xs font-bold uppercase tracking-wider text-amber-400">Online Waiting Room</span>
           <h3 class="text-xl font-black text-white mt-0.5">Thianho Nghahna</h3>
         </div>
-        <button id="btn-copy-lobby-code" type="button" class="px-3.5 py-2 rounded-xl bg-amber-400/20 border border-amber-400/50 text-amber-300 font-mono font-black text-lg tracking-widest hover:bg-amber-400/30 transition">
+        <button id="btn-copy-lobby-code" type="button" class="px-3.5 py-2 rounded-xl bg-amber-400/20 border border-amber-400/50 text-amber-300 font-mono font-black text-lg tracking-widest hover:bg-amber-400/30 transition cursor-pointer">
           <span id="lobby-room-code">----</span>
         </button>
       </div>
@@ -222,7 +222,7 @@
 
       <div id="lobby-host-box" class="hidden">
         <button id="btn-host-start" type="button"
-          class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-black text-sm sm:text-base shadow-lg transition active:scale-[0.98]">
+          class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-black text-sm sm:text-base shadow-lg transition active:scale-[0.98] cursor-pointer">
           🚀 Game Tan Rawh
         </button>
       </div>
@@ -348,7 +348,7 @@
     <div class="bg-slate-900 border border-amber-400/35 rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl max-h-[85dvh] flex flex-col">
       <div class="flex items-center justify-between pb-3 border-b border-white/10">
         <h3 class="text-lg sm:text-xl font-black text-amber-300">📜 In Bawk Khelh Dan</h3>
-        <button id="btn-close-rules-x" type="button" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white font-bold">✕</button>
+        <button id="btn-close-rules-x" type="button" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white font-bold cursor-pointer">✕</button>
       </div>
       <div class="overflow-y-auto py-3 space-y-2.5 text-xs sm:text-sm text-slate-200 leading-relaxed">
         <div class="p-3 rounded-2xl bg-white/5 border border-white/10">
@@ -372,7 +372,7 @@
           <p>Kuta card zo hmasa ber a chak ber (1st) a ni a, a indawt zelin an him ang. A tawp bera card la kawl rengtu chu <strong>"A Bawk" (Chak lo ber)</strong> a ni.</p>
         </div>
       </div>
-      <button id="btn-close-rules-ok" type="button" class="mt-3 w-full py-2.5 rounded-xl bg-amber-400 text-slate-950 font-black text-sm">
+      <button id="btn-close-rules-ok" type="button" class="mt-3 w-full py-2.5 rounded-xl bg-amber-400 text-slate-950 font-black text-sm cursor-pointer">
         Ka Hre Thiam E
       </button>
     </div>
@@ -390,10 +390,10 @@
       <div id="podium-container" class="space-y-2.5 mb-6 text-left"></div>
 
       <div class="flex gap-2.5">
-        <button id="btn-gameover-menu" type="button" class="w-1/2 py-3 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-sm transition">
+        <button id="btn-gameover-menu" type="button" class="w-1/2 py-3 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-sm transition cursor-pointer">
           Menu-ah Kir
         </button>
-        <button id="btn-gameover-replay" type="button" class="w-1/2 py-3 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 font-black text-sm shadow-lg transition">
+        <button id="btn-gameover-replay" type="button" class="w-1/2 py-3 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 font-black text-sm shadow-lg transition cursor-pointer">
           Khelh Nawn
         </button>
       </div>
@@ -401,10 +401,12 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- SELF-CONTAINED GAME LOGIC (ZERO EXTERNAL BLOCKERS)        -->
+  <!-- SELF-CONTAINED GAME LOGIC (SOLO + FIREBASE RTDB ONLINE)   -->
   <!-- ========================================================= -->
   <script>
     document.addEventListener('DOMContentLoaded', () => {
+      const RTDB_URL = 'https://inbawk-default-rtdb.asia-southeast1.firebasedatabase.app';
+
       // ---------------------------------------------------------
       // 1. CONSTANTS & CARD HELPERS
       // ---------------------------------------------------------
@@ -504,41 +506,32 @@
       }
 
       // ---------------------------------------------------------
-      // 3. OPTIONAL FIREBASE LAZY LOADER (ONLY FOR ONLINE MODE)
+      // 3. FIREBASE REALTIME DATABASE REST HELPERS
       // ---------------------------------------------------------
-      let fbModules = null;
-      let fbDb = null;
-      let fbUid = null;
-      const appId = typeof __app_id !== 'undefined' ? __app_id : 'in-bawk-mizo-card-game';
+      let myUid = sessionStorage.getItem('inbawk_uid');
+      if (!myUid) {
+        myUid = 'u_' + Math.random().toString(36).slice(2, 10);
+        sessionStorage.setItem('inbawk_uid', myUid);
+      }
 
-      async function ensureFirebaseReady() {
-        if (fbDb && fbUid) return true;
-        if (typeof __firebase_config === 'undefined') return false;
-        try {
-          if (!fbModules) {
-            const [appMod, authMod, fsMod] = await Promise.all([
-              import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js'),
-              import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js'),
-              import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js')
-            ]);
-            fbModules = { ...appMod, ...authMod, ...fsMod };
-          }
-          const config = JSON.parse(__firebase_config);
-          const app = fbModules.initializeApp(config);
-          fbDb = fbModules.getFirestore(app);
-          const auth = fbModules.getAuth(app);
+      function roomUrl(code) {
+        return `${RTDB_URL}/rooms/${encodeURIComponent(code)}.json`;
+      }
 
-          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-            await fbModules.signInWithCustomToken(auth, __initial_auth_token);
-          } else {
-            await fbModules.signInAnonymously(auth);
-          }
-          fbUid = auth.currentUser?.uid || ('u_' + Math.random().toString(36).slice(2, 10));
-          return true;
-        } catch (err) {
-          console.warn('Online multiplayer unavailable:', err);
-          return false;
-        }
+      async function rtdbRead(code) {
+        const res = await fetch(roomUrl(code), { cache: 'no-store' });
+        if (!res.ok) throw new Error('Database read error');
+        return await res.json();
+      }
+
+      async function rtdbWrite(code, data) {
+        const res = await fetch(roomUrl(code), {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+        if (!res.ok) throw new Error('Database write error');
+        return await res.json();
       }
 
       // ---------------------------------------------------------
@@ -547,7 +540,7 @@
       let mode = 'solo'; // 'solo' | 'online'
       let mySeat = 0;
       let roomCode = null;
-      let roomUnsub = null;
+      let pollTimer = null;
       let selectedCardId = null;
       let aiTimeout = null;
       let resolveTimeout = null;
@@ -594,30 +587,29 @@
         if (!p || p.finishedOrder !== null) return new Set();
         if (st.status !== 'playing' || st.turnSeat !== seatIdx) return new Set();
 
-        // Turn 1: Must play Ace of Spades ('AS')
-        if (st.isFirstTurnOfGame && p.hand.some(c => c.id === 'AS')) {
+        const hand = p.hand || [];
+        const trick = st.trick || [];
+
+        if (st.isFirstTurnOfGame && hand.some(c => c.id === 'AS')) {
           return new Set(['AS']);
         }
 
-        // Leading a new round: Any card allowed
-        if (!st.ledSuit || st.trick.length === 0) {
-          return new Set(p.hand.map(c => c.id));
+        if (!st.ledSuit || trick.length === 0) {
+          return new Set(hand.map(c => c.id));
         }
 
-        // Must follow led suit if holding any
-        const matching = p.hand.filter(c => c.suit === st.ledSuit);
+        const matching = hand.filter(c => c.suit === st.ledSuit);
         if (matching.length > 0) {
           return new Set(matching.map(c => c.id));
         }
 
-        // Out of led suit: all cards unlocked
-        return new Set(p.hand.map(c => c.id));
+        return new Set(hand.map(c => c.id));
       }
 
       function findNextActiveSeat(players, fromSeat) {
         for (let step = 1; step <= 4; step++) {
           const s = (fromSeat + step) % 4;
-          if (players[s].finishedOrder === null && players[s].hand.length > 0) {
+          if (players[s].finishedOrder === null && (players[s].hand || []).length > 0) {
             return s;
           }
         }
@@ -639,7 +631,9 @@
         }
 
         const next = JSON.parse(JSON.stringify(gameState));
+        next.trick = next.trick || [];
         const player = next.players[seatIdx];
+        player.hand = player.hand || [];
         const cIndex = player.hand.findIndex(c => c.id === cardId);
         if (cIndex === -1) return;
 
@@ -686,9 +680,8 @@
           return;
         }
 
-        // If player emptied their hand safely mid-trick, mark them finished
         if (player.hand.length === 0 && player.finishedOrder === null) {
-          next.winnersCount += 1;
+          next.winnersCount = (next.winnersCount || 0) + 1;
           player.finishedOrder = next.winnersCount;
         }
 
@@ -700,23 +693,26 @@
       }
 
       function scheduleResolution(kind, targetSeat, cutterSeat) {
-        if (mode === 'online' && gameState.hostUid !== fbUid) return;
+        if (mode === 'online' && gameState.hostUid !== myUid) return;
 
         clearTimeout(resolveTimeout);
         resolveTimeout = setTimeout(async () => {
           if (!gameState || gameState.status !== 'resolving') return;
           const next = JSON.parse(JSON.stringify(gameState));
+          next.trick = next.trick || [];
 
           if (kind === 'bawk') {
             const victim = next.players[targetSeat];
+            victim.hand = victim.hand || [];
             const picked = next.trick.map(t => t.card);
             victim.hand = sortCards([...victim.hand, ...picked]);
             victim.finishedOrder = null;
 
             if (cutterSeat !== null) {
               const cutter = next.players[cutterSeat];
+              cutter.hand = cutter.hand || [];
               if (cutter.hand.length === 0 && cutter.finishedOrder === null) {
-                next.winnersCount += 1;
+                next.winnersCount = (next.winnersCount || 0) + 1;
                 cutter.finishedOrder = next.winnersCount;
               }
             }
@@ -733,8 +729,9 @@
             const orderToCheck = [targetSeat, ...[0, 1, 2, 3].filter(s => s !== targetSeat)];
             for (const s of orderToCheck) {
               const p = next.players[s];
+              p.hand = p.hand || [];
               if (p.hand.length === 0 && p.finishedOrder === null) {
-                next.winnersCount += 1;
+                next.winnersCount = (next.winnersCount || 0) + 1;
                 p.finishedOrder = next.winnersCount;
               }
             }
@@ -775,7 +772,7 @@
       function scheduleBotMoveIfNeeded() {
         clearTimeout(aiTimeout);
         if (!gameState || gameState.status !== 'playing') return;
-        if (mode === 'online' && gameState.hostUid !== fbUid) return;
+        if (mode === 'online' && gameState.hostUid !== myUid) return;
 
         const current = gameState.players[gameState.turnSeat];
         if (!current || !current.isBot) return;
@@ -788,12 +785,12 @@
           const playableIds = Array.from(computePlayableIds(gameState, bot.seat));
           if (playableIds.length === 0) return;
 
-          const options = bot.hand.filter(c => playableIds.includes(c.id));
+          const options = (bot.hand || []).filter(c => playableIds.includes(c.id));
           let pick = options[0];
 
           if (gameState.isFirstTurnOfGame) {
             pick = options.find(c => c.id === 'AS') || options[0];
-          } else if (!gameState.ledSuit || gameState.trick.length === 0) {
+          } else if (!gameState.ledSuit || !gameState.trick || gameState.trick.length === 0) {
             pick = [...options].sort((a, b) => a.rank - b.rank)[0];
           } else if (options[0].suit === gameState.ledSuit) {
             const topOnTable = gameState.trick
@@ -808,7 +805,6 @@
               pick = (gameState.trick.length === gameState.expectedCount - 1) ? asc[0] : asc[asc.length - 1];
             }
           } else {
-            // Cut / Bawk opponent: dump highest card
             pick = [...options].sort((a, b) => b.rank - a.rank)[0];
           }
 
@@ -817,21 +813,29 @@
       }
 
       // ---------------------------------------------------------
-      // 6. STATE PERSISTENCE (INSTANT LOCAL vs FIRESTORE)
+      // 6. STATE PERSISTENCE (SOLO LOCAL vs REALTIME DATABASE)
       // ---------------------------------------------------------
       async function saveState(newState) {
         newState.updatedAt = Date.now();
         if (mode === 'solo') {
           gameState = newState;
           handleStateRender();
-        } else if (mode === 'online' && fbDb && fbModules && roomCode) {
-          const ref = fbModules.doc(fbDb, 'artifacts', appId, 'public', 'data', 'inbawk_rooms', roomCode);
-          await fbModules.setDoc(ref, newState);
+        } else if (mode === 'online' && roomCode) {
+          newState.roomCode = roomCode;
+          gameState = newState;
+          handleStateRender();
+          try {
+            await rtdbWrite(roomCode, newState);
+          } catch (err) {
+            showToast('Database sync buaina — internet en rawh.');
+          }
         }
       }
 
       function handleStateRender() {
         if (!gameState) return;
+        gameState.trick = gameState.trick || [];
+        gameState.players = gameState.players || [];
 
         if (gameState.lastEvent && gameState.lastEvent.ts !== lastProcessedEventTs) {
           lastProcessedEventTs = gameState.lastEvent.ts;
@@ -870,10 +874,10 @@
       function renderTableUI() {
         if (!gameState) return;
 
-        document.getElementById('status-banner').textContent = gameState.statusText;
+        document.getElementById('status-banner').textContent = gameState.statusText || '';
 
         const pill = document.getElementById('led-suit-pill');
-        if (gameState.ledSuit) {
+        if (gameState.ledSuit && SUIT_INFO[gameState.ledSuit]) {
           pill.classList.remove('hidden');
           pill.classList.add('flex');
           document.getElementById('led-suit-icon').textContent = SUIT_INFO[gameState.ledSuit].symbol;
@@ -885,6 +889,8 @@
 
         for (let s = 0; s < 4; s++) {
           const p = gameState.players[s];
+          if (!p) continue;
+          const handLen = (p.hand || []).length;
           const slot = getVisualSlot(s);
           const box = document.getElementById(`box-seat-${slot}`);
           const nameEl = document.getElementById(`name-seat-${slot}`);
@@ -893,7 +899,7 @@
           const avatarEl = document.getElementById(`avatar-seat-${slot}`);
 
           nameEl.textContent = p.name;
-          countEl.textContent = p.hand.length;
+          countEl.textContent = handLen;
           if (avatarEl) avatarEl.textContent = p.isBot ? '🤖' : '🧑';
 
           if (gameState.status === 'playing' && gameState.turnSeat === s) {
@@ -902,7 +908,7 @@
             box.classList.remove('turn-active', 'bg-amber-950/75');
           }
 
-          if (p.finishedOrder !== null) {
+          if (p.finishedOrder !== null && p.finishedOrder !== undefined) {
             badgeEl.classList.remove('hidden');
             badgeEl.textContent = p.finishedOrder === 4 ? 'A BAWK' : `#${p.finishedOrder} HIM`;
           } else {
@@ -914,7 +920,7 @@
           document.getElementById(`trick-${slot}`).innerHTML = '';
         });
 
-        gameState.trick.forEach(entry => {
+        (gameState.trick || []).forEach(entry => {
           const slot = getVisualSlot(entry.seat);
           const target = document.getElementById(`trick-${slot}`);
           target.appendChild(buildCardDOM(entry.card, { isTrick: true }));
@@ -927,14 +933,17 @@
         const container = document.getElementById('my-hand-container');
         container.innerHTML = '';
 
-        const me = gameState.players[mySeat];
+        const me = gameState.players[mySeat] || gameState.players[0];
+        if (!me) return;
+        me.hand = me.hand || [];
+
         const isMyTurn = gameState.status === 'playing' && gameState.turnSeat === mySeat;
         const playable = computePlayableIds(gameState, mySeat);
         const hintEl = document.getElementById('helper-hint');
         const actionBar = document.getElementById('action-buttons-bar');
         const playBtn = document.getElementById('btn-play-card');
 
-        if (me.finishedOrder !== null) {
+        if (me.finishedOrder !== null && me.finishedOrder !== undefined) {
           hintEl.textContent = `🎉 I him tawh (#${me.finishedOrder})! Midang khelh zawh nghah rawh.`;
           actionBar.classList.add('hidden');
           actionBar.classList.remove('flex');
@@ -999,7 +1008,6 @@
               return;
             }
 
-            // Tap once to select; tap again on same card to deselect (cancel)
             selectedCardId = (selectedCardId === card.id) ? null : card.id;
             renderPlayerHand();
           });
@@ -1009,9 +1017,11 @@
 
         if (isMyTurn && selectedCardId) {
           const chosen = cards.find(c => c.id === selectedCardId);
-          actionBar.classList.remove('hidden');
-          actionBar.classList.add('flex');
-          playBtn.textContent = `Deng Rawh (${chosen.label}${SUIT_INFO[chosen.suit].symbol})`;
+          if (chosen) {
+            actionBar.classList.remove('hidden');
+            actionBar.classList.add('flex');
+            playBtn.textContent = `Deng Rawh (${chosen.label}${SUIT_INFO[chosen.suit].symbol})`;
+          }
         } else {
           actionBar.classList.add('hidden');
           actionBar.classList.remove('flex');
@@ -1019,7 +1029,7 @@
       }
 
       function buildCardDOM(card, opts = {}) {
-        const meta = SUIT_INFO[card.suit];
+        const meta = SUIT_INFO[card.suit] || SUIT_INFO.S;
         const div = document.createElement('div');
         if (opts.isTrick) {
           div.className = `game-card trick-card-anim w-14 h-20 sm:w-16 sm:h-24 p-1.5 pointer-events-none ${meta.textClass}`;
@@ -1045,7 +1055,7 @@
       }
 
       // ---------------------------------------------------------
-      // 8. MENU, LOBBY & BUTTON BINDINGS
+      // 8. MENU, ONLINE LOBBY & BUTTON BINDINGS
       // ---------------------------------------------------------
       function getEnteredName() {
         const val = document.getElementById('player-name-input').value.trim();
@@ -1068,6 +1078,7 @@
       function startSoloMatch() {
         clearTimeout(aiTimeout);
         clearTimeout(resolveTimeout);
+        stopPolling();
         mode = 'solo';
         mySeat = 0;
         roomCode = null;
@@ -1091,26 +1102,21 @@
       }
 
       async function createMultiplayerRoom() {
-        showToast('Online room buatsaih mek a ni...');
-        const ready = await ensureFirebaseReady();
-        if (!ready) {
-          showToast('Online multiplayer hman theih loh, Solo mode khel rawh.');
-          return;
-        }
         const code = Math.random().toString(36).substring(2, 6).toUpperCase();
         const lobbyDoc = {
           status: 'lobby',
           roomCode: code,
-          hostUid: fbUid,
-          lobbyPlayers: [{ uid: fbUid, name: getEnteredName() }],
-          createdAt: Date.now()
+          hostUid: myUid,
+          lobbyPlayers: [{ uid: myUid, name: getEnteredName() }],
+          updatedAt: Date.now()
         };
+
         try {
-          const ref = fbModules.doc(fbDb, 'artifacts', appId, 'public', 'data', 'inbawk_rooms', code);
-          await fbModules.setDoc(ref, lobbyDoc);
-          listenToRoom(code);
+          await rtdbWrite(code, lobbyDoc);
+          startOnlineSession(code, lobbyDoc);
+          showToast(`Room "${code}" siam a ni!`);
         } catch (err) {
-          showToast('Room siam laiin harsatna a awm.');
+          showToast('Room siam laiin net/database buaina a awm.');
         }
       }
 
@@ -1120,81 +1126,117 @@
           showToast('Room Code dik tak chhu lut rawh.');
           return;
         }
-        showToast('Room-ah lut mek a ni...');
-        const ready = await ensureFirebaseReady();
-        if (!ready) {
-          showToast('Online multiplayer hman theih loh.');
-          return;
-        }
+
         try {
-          const ref = fbModules.doc(fbDb, 'artifacts', appId, 'public', 'data', 'inbawk_rooms', code);
-          const snap = await fbModules.getDoc(ref);
-          if (!snap.exists()) {
+          const data = await rtdbRead(code);
+          if (!data) {
             showToast('He Room Code hi a awm lo!');
             return;
           }
-          const data = snap.data();
-          if (data.status !== 'lobby') {
-            showToast('He room-ah game an tan tawh!');
-            return;
-          }
-          if (!data.lobbyPlayers.some(p => p.uid === fbUid)) {
-            if (data.lobbyPlayers.length >= 4) {
-              showToast('Room a khat tawh (Mi 4 an kim tawh)!');
-              return;
+
+          if (data.status === 'lobby') {
+            const lobbyPlayers = data.lobbyPlayers || [];
+            if (!lobbyPlayers.some(p => p.uid === myUid)) {
+              if (lobbyPlayers.length >= 4) {
+                showToast('Room a khat tawh (Mi 4 an kim tawh)!');
+                return;
+              }
+              lobbyPlayers.push({ uid: myUid, name: getEnteredName() });
+              data.lobbyPlayers = lobbyPlayers;
+              data.updatedAt = Date.now();
+              await rtdbWrite(code, data);
             }
-            const updated = [...data.lobbyPlayers, { uid: fbUid, name: getEnteredName() }];
-            await fbModules.updateDoc(ref, { lobbyPlayers: updated });
+            startOnlineSession(code, data);
+          } else {
+            const existingSeat = (data.players || []).findIndex(p => p.uid === myUid);
+            if (existingSeat !== -1) {
+              startOnlineSession(code, data);
+            } else {
+              const botIdx = (data.players || []).findIndex(p => p.isBot);
+              if (botIdx !== -1) {
+                data.players[botIdx].uid = myUid;
+                data.players[botIdx].name = getEnteredName();
+                data.players[botIdx].isBot = false;
+                data.updatedAt = Date.now();
+                await rtdbWrite(code, data);
+                startOnlineSession(code, data);
+              } else {
+                showToast('He room-ah hmun ruak a awm tawh lo.');
+              }
+            }
           }
-          listenToRoom(code);
         } catch (err) {
-          showToast('Room luh laiin harsatna a awm.');
+          showToast('Room luh laiin net/database buaina a awm.');
         }
       }
 
-      function listenToRoom(code) {
-        if (roomUnsub) roomUnsub();
+      function startOnlineSession(code, initialData) {
+        clearTimeout(aiTimeout);
+        clearTimeout(resolveTimeout);
         mode = 'online';
         roomCode = code;
+        selectedCardId = null;
 
-        const ref = fbModules.doc(fbDb, 'artifacts', appId, 'public', 'data', 'inbawk_rooms', code);
-        roomUnsub = fbModules.onSnapshot(ref, (snap) => {
-          if (!snap.exists()) return;
-          const data = snap.data();
+        document.getElementById('btn-exit-game').classList.remove('hidden');
+        const pill = document.getElementById('btn-room-pill');
+        pill.classList.remove('hidden');
+        pill.classList.add('flex');
+        document.getElementById('header-room-code').textContent = code;
+        document.getElementById('header-mode-label').textContent = `Online Room: ${code}`;
 
-          document.getElementById('btn-exit-game').classList.remove('hidden');
-          const pill = document.getElementById('btn-room-pill');
-          pill.classList.remove('hidden');
-          pill.classList.add('flex');
-          document.getElementById('header-room-code').textContent = code;
-          document.getElementById('header-mode-label').textContent = `Online Room: ${code}`;
+        applyRemoteDoc(initialData);
+        startPolling();
+      }
 
-          if (data.status === 'lobby') {
-            showView('view-lobby');
-            renderWaitingLobby(data);
-          } else {
-            const seatIdx = data.players.findIndex(p => p.uid === fbUid);
-            mySeat = seatIdx !== -1 ? seatIdx : 0;
-            gameState = data;
-            showView('view-table');
-            handleStateRender();
-          }
-        }, (err) => {
-          console.error(err);
-        });
+      function applyRemoteDoc(data) {
+        if (!data) return;
+        if (data.status === 'lobby') {
+          showView('view-lobby');
+          renderWaitingLobby(data);
+          return;
+        }
+
+        const players = data.players || [];
+        const seatIdx = players.findIndex(p => p.uid === myUid);
+        mySeat = seatIdx !== -1 ? seatIdx : 0;
+
+        if (!gameState || data.updatedAt !== gameState.updatedAt) {
+          gameState = data;
+          showView('view-table');
+          handleStateRender();
+        }
+      }
+
+      function startPolling() {
+        stopPolling();
+        pollTimer = setInterval(async () => {
+          if (mode !== 'online' || !roomCode) return;
+          try {
+            const latest = await rtdbRead(roomCode);
+            if (latest) applyRemoteDoc(latest);
+          } catch (err) {}
+        }, 1000);
+      }
+
+      function stopPolling() {
+        if (pollTimer) {
+          clearInterval(pollTimer);
+          pollTimer = null;
+        }
       }
 
       function renderWaitingLobby(data) {
-        document.getElementById('lobby-room-code').textContent = data.roomCode;
+        document.getElementById('lobby-room-code').textContent = data.roomCode || roomCode;
         const grid = document.getElementById('lobby-seats-grid');
         grid.innerHTML = '';
         const aiNames = ['Thangtea (AI)', 'Mawii (AI)', 'Rema (AI)', 'Sanga (AI)'];
+        const lobbyPlayers = data.lobbyPlayers || [];
 
         for (let i = 0; i < 4; i++) {
-          const human = data.lobbyPlayers[i];
+          const human = lobbyPlayers[i];
           const box = document.createElement('div');
           if (human) {
-            const isMe = human.uid === fbUid;
+            const isMe = human.uid === myUid;
             box.className = 'p-3 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 flex items-center gap-2';
             box.innerHTML = `
               <span class="text-lg">🧑</span>
@@ -1216,36 +1258,42 @@
           grid.appendChild(box);
         }
 
-        const isHost = data.hostUid === fbUid;
+        const isHost = data.hostUid === myUid;
         document.getElementById('lobby-host-box').classList.toggle('hidden', !isHost);
         document.getElementById('lobby-guest-box').classList.toggle('hidden', isHost);
       }
 
       async function hostStartOnline() {
-        if (!fbDb || !fbModules || !roomCode) return;
-        const ref = fbModules.doc(fbDb, 'artifacts', appId, 'public', 'data', 'inbawk_rooms', roomCode);
-        const snap = await fbModules.getDoc(ref);
-        if (!snap.exists()) return;
-        const data = snap.data();
-        const aiNames = ['Thangtea (AI)', 'Mawii (AI)', 'Rema (AI)', 'Sanga (AI)'];
+        if (!roomCode) return;
+        try {
+          const data = await rtdbRead(roomCode);
+          if (!data) return;
+          const lobbyPlayers = data.lobbyPlayers || [];
+          const aiNames = ['Thangtea (AI)', 'Mawii (AI)', 'Rema (AI)', 'Sanga (AI)'];
 
-        const fullRoster = [];
-        for (let i = 0; i < 4; i++) {
-          if (data.lobbyPlayers[i]) {
-            fullRoster.push({ uid: data.lobbyPlayers[i].uid, name: data.lobbyPlayers[i].name, isBot: false });
-          } else {
-            fullRoster.push({ uid: `bot_${i}`, name: aiNames[i], isBot: true });
+          const fullRoster = [];
+          for (let i = 0; i < 4; i++) {
+            if (lobbyPlayers[i]) {
+              fullRoster.push({ uid: lobbyPlayers[i].uid, name: lobbyPlayers[i].name, isBot: false });
+            } else {
+              fullRoster.push({ uid: `bot_${i}`, name: aiNames[i], isBot: true });
+            }
           }
+          const initial = createNewMatchState(fullRoster);
+          initial.roomCode = roomCode;
+          gameState = initial;
+          await rtdbWrite(roomCode, initial);
+          showView('view-table');
+          handleStateRender();
+        } catch (err) {
+          showToast('Game tan laiin buaina a awm.');
         }
-        const initial = createNewMatchState(fullRoster);
-        initial.roomCode = roomCode;
-        await fbModules.setDoc(ref, initial);
       }
 
       function openPodiumModal() {
         const list = document.getElementById('podium-container');
         list.innerHTML = '';
-        const ranked = [...gameState.players].sort((a, b) => (a.finishedOrder || 4) - (b.finishedOrder || 4));
+        const ranked = [...(gameState.players || [])].sort((a, b) => (a.finishedOrder || 4) - (b.finishedOrder || 4));
         const styles = {
           1: { label: '1st — CHAK BER 🥇', cls: 'bg-amber-400/20 border-amber-400/50 text-amber-300' },
           2: { label: '2nd — A HIM 🥈', cls: 'bg-emerald-500/20 border-emerald-400/40 text-emerald-200' },
@@ -1266,13 +1314,13 @@
                 <div class="text-[11px] font-bold">${st.label}</div>
               </div>
             </div>
-            <span class="text-xs font-mono font-bold opacity-80">${p.hand.length} cards</span>
+            <span class="text-xs font-mono font-bold opacity-80">${(p.hand || []).length} cards</span>
           `;
           list.appendChild(item);
         });
 
         const replayBtn = document.getElementById('btn-gameover-replay');
-        if (mode === 'online' && gameState.hostUid !== fbUid) {
+        if (mode === 'online' && gameState.hostUid !== myUid) {
           replayBtn.classList.add('hidden');
         } else {
           replayBtn.classList.remove('hidden');
@@ -1284,10 +1332,7 @@
       function exitToMenu() {
         clearTimeout(aiTimeout);
         clearTimeout(resolveTimeout);
-        if (roomUnsub) {
-          roomUnsub();
-          roomUnsub = null;
-        }
+        stopPolling();
         gameState = null;
         roomCode = null;
         selectedCardId = null;
@@ -1341,7 +1386,7 @@
         document.getElementById('modal-gameover').classList.add('hidden');
         if (mode === 'solo') {
           startSoloMatch();
-        } else if (mode === 'online' && gameState && gameState.hostUid === fbUid) {
+        } else if (mode === 'online' && gameState && gameState.hostUid === myUid) {
           const roster = gameState.players.map(p => ({ uid: p.uid, name: p.name, isBot: p.isBot }));
           const fresh = createNewMatchState(roster);
           fresh.roomCode = roomCode;
