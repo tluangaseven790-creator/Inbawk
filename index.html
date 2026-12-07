@@ -99,6 +99,80 @@
     .shake-bawk {
       animation: bawkShake 0.42s ease-in-out;
     }
+
+    /* Phone phei zawng (Landscape) layout */
+    @media (orientation: landscape) and (max-height: 540px) {
+      header {
+        padding-top: 4px !important;
+        padding-bottom: 4px !important;
+      }
+
+      #view-menu {
+        padding-top: 6px !important;
+        padding-bottom: 6px !important;
+      }
+
+      #view-menu > div {
+        max-width: 42rem !important;
+        padding: 14px 18px !important;
+      }
+
+      #table-middle-area {
+        margin-top: 0 !important;
+        margin-bottom: 0 !important;
+      }
+
+      #trick-diamond {
+        width: 156px !important;
+        height: 112px !important;
+      }
+
+      #trick-diamond .game-card {
+        width: 42px !important;
+        height: 58px !important;
+        padding: 3px !important;
+      }
+
+      #trick-diamond .game-card .text-2xl,
+      #trick-diamond .game-card .sm\:text-3xl {
+        font-size: 1rem !important;
+        line-height: 1 !important;
+      }
+
+      #view-table > div:last-child {
+        padding-top: 2px !important;
+        padding-bottom: 6px !important;
+      }
+
+      #view-table > div:last-child > div:first-child {
+        margin-bottom: 4px !important;
+        min-height: 28px !important;
+      }
+
+      #my-hand-container {
+        min-height: 76px !important;
+      }
+
+      #my-hand-container .game-card {
+        width: 48px !important;
+        height: 70px !important;
+        padding: 4px !important;
+      }
+
+      #my-hand-container .game-card .text-2xl,
+      #my-hand-container .game-card .sm\:text-3xl {
+        font-size: 1.15rem !important;
+        line-height: 1 !important;
+      }
+
+      .game-card.playable:hover {
+        transform: translateY(-6px);
+      }
+
+      .game-card.selected {
+        transform: translateY(-12px) scale(1.05) !important;
+      }
+    }
   </style>
 </head>
 <body class="felt-dots flex flex-col justify-between h-[100dvh] w-full overflow-hidden">
@@ -763,7 +837,6 @@
           next.statusText = `${getPlayerBySeat(next.players, nextSeat).name} den hun (${RAWNG_INFO[currentLedRawng].name} zui rawh)`;
         }
 
-        // Resolution a schedule hi handleStateRender -> ensureResolutionScheduled in a tih.
         await saveState(next);
       }
 
@@ -840,8 +913,6 @@
         }, 1250);
       }
 
-      // FIX: 'resolving' state hi Host-in a hmuh apiangin (a ngei ngei emaw, midang
-      // deng avangin Firebase atangin a lo dawn emaw) round tawp tur a schedule thin.
       function ensureResolutionScheduled() {
         if (!gameState || gameState.status !== 'resolving') {
           resolveScheduledRev = -1;
@@ -1117,13 +1188,15 @@
           selectedCardId = null;
         }
 
-        const maxW = Math.min(window.innerWidth - 20, 720);
-        const cardW = window.innerWidth < 640 ? 58 : 72;
+        const isLandscape = window.innerWidth > window.innerHeight && window.innerHeight <= 540;
+        const maxW = Math.min(window.innerWidth - 24, isLandscape ? 640 : 720);
+        const cardW = isLandscape ? 48 : (window.innerWidth < 640 ? 58 : 72);
+        const minVisible = isLandscape ? 18 : 22;
         let overlap = 0;
         if (cards.length > 1) {
           const totalW = cards.length * cardW;
           overlap = totalW > maxW
-            ? Math.min(cardW - 22, (totalW - maxW) / (cards.length - 1))
+            ? Math.min(cardW - minVisible, (totalW - maxW) / (cards.length - 1))
             : -4;
         }
 
@@ -1217,12 +1290,10 @@
         div.innerHTML = `
           <div class="flex flex-col items-start leading-none" style="color:${meta.colorHex}">
             <span class="text-xs sm:text-sm font-black tracking-tighter" style="color:${meta.colorHex}">${nc.label}</span>
-            <span class="text-[10px] font-extrabold" style="color:${meta.colorHex}">${meta.name}</span>
           </div>
           <div class="self-center text-2xl sm:text-3xl font-black leading-none" style="color:${meta.colorHex}">${meta.symbol}</div>
           <div class="flex flex-col items-end leading-none rotate-180" style="color:${meta.colorHex}">
             <span class="text-xs sm:text-sm font-black tracking-tighter" style="color:${meta.colorHex}">${nc.label}</span>
-            <span class="text-[10px] font-extrabold" style="color:${meta.colorHex}">${meta.name}</span>
           </div>
         `;
         return div;
