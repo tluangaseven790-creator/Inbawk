@@ -39,12 +39,13 @@
       background: linear-gradient(155deg, #ffffff 0%, #f1f5f9 100%);
       border-radius: 10px;
       box-shadow: 0 5px 12px rgba(0, 0, 0, 0.4), inset 0 0 0 1px rgba(255, 255, 255, 0.95);
-      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, filter 0.18s ease;
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease;
       position: relative;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       cursor: pointer;
+      touch-action: manipulation;
     }
 
     .suit-black {
@@ -63,7 +64,7 @@
     .game-card.selected {
       transform: translateY(-20px) scale(1.06) !important;
       box-shadow: 0 16px 28px rgba(0, 0, 0, 0.6), 0 0 0 3px #fbbf24 !important;
-      z-index: 50 !important;
+      z-index: 60 !important;
     }
 
     @keyframes trickDrop {
@@ -258,7 +259,7 @@
         <div id="led-suit-pill" class="hidden items-center gap-1.5 px-3 py-0.5 rounded-full bg-black/45 border border-white/15 text-[11px] font-bold text-white mb-2">
           <span>Rawng den:</span>
           <span id="led-suit-icon" class="text-sm font-black">♠</span>
-          <span id="led-suit-text">Ak</span>
+          <span id="led-suit-text">♠</span>
         </div>
 
         <div id="trick-diamond" class="relative w-48 h-44 sm:w-64 sm:h-56 flex items-center justify-center">
@@ -324,7 +325,7 @@
       <div class="overflow-y-auto py-3 space-y-2.5 text-xs sm:text-sm text-slate-200 leading-relaxed">
         <div class="p-3 rounded-2xl bg-white/5 border border-white/10">
           <p class="font-bold text-amber-300 mb-1">1. Card Unlock Rih</p>
-          <p>Tunah hian card zawng zawng <strong>unlock vek</strong> a ni a, i turn a nih chuan card duh duh thlangin i deng thei vek ang. A hnuah rawng inang dan (<strong>Ak</strong>, <strong>Tawka</strong>, <strong>Tial</strong>, <strong>Zum</strong>) kan siam tha leh dawn nia.</p>
+          <p>Tunah hian card zawng zawng <strong>unlock vek</strong> a ni a, i turn a nih chuan card duh duh thlangin i deng thei vek ang.</p>
         </div>
         <div class="p-3 rounded-2xl bg-white/5 border border-white/10">
           <p class="font-bold text-amber-300 mb-1">2. A Man Leh Round Thar</p>
@@ -361,17 +362,17 @@
     </div>
   </div>
 
-  <!-- GAME LOGIC (ALL CARDS UNLOCKED FOR TESTING) -->
+  <!-- GAME LOGIC -->
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       const RTDB_URL = 'https://inbawk-default-rtdb.asia-southeast1.firebasedatabase.app';
 
-      const RAWNG_LIST = ['Ak', 'Tawka', 'Tial', 'Zum'];
-      const RAWNG_INFO = {
-        Ak:    { symbol: '♠', name: 'Ak',    textClass: 'suit-black', colorHex: '#0f172a' },
-        Tawka: { symbol: '♥', name: 'Tawka', textClass: 'suit-red',   colorHex: '#dc2626' },
-        Tial:  { symbol: '♣', name: 'Tial',  textClass: 'suit-black', colorHex: '#0f172a' },
-        Zum:   { symbol: '♦', name: 'Zum',   textClass: 'suit-red',   colorHex: '#dc2626' }
+      const SUIT_LIST = ['S', 'H', 'C', 'D'];
+      const SUIT_INFO = {
+        S: { symbol: '♠', textClass: 'suit-black', colorHex: '#0f172a' },
+        H: { symbol: '♥', textClass: 'suit-red',   colorHex: '#dc2626' },
+        C: { symbol: '♣', textClass: 'suit-black', colorHex: '#0f172a' },
+        D: { symbol: '♦', textClass: 'suit-red',   colorHex: '#dc2626' }
       };
 
       const RANKS = [
@@ -387,22 +388,22 @@
         return Array.isArray(val) ? val : Object.values(val);
       }
 
-      function normalizeRawng(raw) {
+      function normalizeSuit(raw) {
         if (raw && typeof raw === 'object') {
-          raw = raw.rawng || raw.suit || raw.code || raw.symbol || raw.name || '';
+          raw = raw.suit || raw.rawng || raw.code || raw.symbol || raw.name || '';
         }
         const s = String(raw || '').trim().toLowerCase();
         if (!s) return '';
-        if (s === 'ak' || s === 's' || s.includes('♠') || s.startsWith('spad')) return 'Ak';
-        if (s === 'tawka' || s === 'h' || s.includes('♥') || s.startsWith('hear')) return 'Tawka';
-        if (s === 'tial' || s === 'c' || s.includes('♣') || s.startsWith('club')) return 'Tial';
-        if (s === 'zum' || s === 'd' || s.includes('♦') || s.startsWith('diam')) return 'Zum';
+        if (s === 's' || s === 'ak' || s.includes('♠') || s.startsWith('spad')) return 'S';
+        if (s === 'h' || s === 'tawka' || s.includes('♥') || s.startsWith('hear')) return 'H';
+        if (s === 'c' || s === 'tial' || s.includes('♣') || s.startsWith('club')) return 'C';
+        if (s === 'd' || s === 'zum' || s.includes('♦') || s.startsWith('diam')) return 'D';
         return '';
       }
 
       function normalizeCard(c) {
         if (!c || typeof c !== 'object') return null;
-        const rawng = normalizeRawng(c.rawng || c.suit || c.s || c.color);
+        const suit = normalizeSuit(c.suit || c.rawng || c.s || c.color);
         let rank = Number(c.rank !== undefined ? c.rank : c.val);
         const rawLbl = String(c.label !== undefined ? c.label : (c.lbl || c.name || '')).trim().toUpperCase();
 
@@ -412,7 +413,7 @@
         }
         if ((!rank || Number.isNaN(rank)) && c.id) {
           const idStr = String(c.id).trim();
-          const m = idStr.match(/^(10|[2-9JQKA])-?(Ak|Tawka|Tial|Zum|[SHCD])$/i);
+          const m = idStr.match(/^(10|[2-9JQKA])-?([SHCD]|Ak|Tawka|Tial|Zum)$/i);
           if (m) {
             const rObj = RANKS.find(r => r.lbl === m[1].toUpperCase());
             if (rObj) rank = rObj.val;
@@ -421,9 +422,9 @@
 
         const rObj = RANKS.find(r => r.val === rank);
         const label = rawLbl || (rObj ? rObj.lbl : '');
-        if (!rawng || !label || !rank) return null;
-        const id = `${label}-${rawng}`;
-        return { id, rawng, suit: rawng, rank, label };
+        if (!suit || !label || !rank) return null;
+        const id = `${label}-${suit}`;
+        return { id, suit, rank, label };
       }
 
       function normalizeHand(hand) {
@@ -447,9 +448,9 @@
 
       function buildShuffledDeck() {
         const deck = [];
-        for (const r of RAWNG_LIST) {
+        for (const s of SUIT_LIST) {
           for (const rk of RANKS) {
-            deck.push({ id: `${rk.lbl}-${r}`, rawng: r, suit: r, rank: rk.val, label: rk.lbl });
+            deck.push({ id: `${rk.lbl}-${s}`, suit: s, rank: rk.val, label: rk.lbl });
           }
         }
         for (let i = deck.length - 1; i > 0; i--) {
@@ -460,9 +461,9 @@
       }
 
       function sortCards(cards) {
-        const order = { Ak: 0, Tawka: 1, Tial: 2, Zum: 3 };
+        const order = { S: 0, H: 1, C: 2, D: 3 };
         return normalizeHand(cards).sort((a, b) => {
-          if (order[a.rawng] !== order[b.rawng]) return order[a.rawng] - order[b.rawng];
+          if (order[a.suit] !== order[b.suit]) return order[a.suit] - order[b.suit];
           return b.rank - a.rank;
         });
       }
@@ -542,7 +543,7 @@
         return await res.json();
       }
 
-      // GAME STATE (UNLOCKED ALL CARDS FOR TESTING)
+      // GAME STATE
       let mode = 'solo';
       let mySeat = 0;
       let roomCode = null;
@@ -574,7 +575,7 @@
           players,
           turnSeat: starterSeat,
           isFirstTurnOfGame: false,
-          ledRawng: null,
+          ledSuit: null,
           trick: [],
           expectedCount: 4,
           statusText: `${players[starterSeat].name} den hun (Card duh duh deng rawh)`,
@@ -585,7 +586,6 @@
         };
       }
 
-      // ALL CARDS IN HAND UNLOCKED WHEN IT'S YOUR TURN
       function computePlayableIds(st, seatIdx) {
         const p = getPlayerBySeat(st.players, seatIdx);
         if (!p || p.finishedOrder !== null) return new Set();
@@ -636,12 +636,12 @@
         const [card] = player.hand.splice(cIndex, 1);
 
         if (next.trick.length === 0) {
-          next.ledRawng = card.rawng;
+          next.ledSuit = card.suit;
           next.expectedCount = next.players.filter(p => p.finishedOrder === null).length;
         }
 
-        const currentLedRawng = normalizeRawng(next.ledRawng) || card.rawng;
-        next.ledRawng = currentLedRawng;
+        const currentLedSuit = normalizeSuit(next.ledSuit) || card.suit;
+        next.ledSuit = currentLedSuit;
         next.trick.push({ seat: targetSeat, card });
         if (targetSeat === Number(mySeat)) selectedCardId = null;
 
@@ -650,11 +650,11 @@
 
         if (next.trick.length >= next.expectedCount) {
           next.status = 'resolving';
-          const ledEntries = next.trick.filter(t => t.card.rawng === currentLedRawng);
+          const ledEntries = next.trick.filter(t => t.card.suit === currentLedSuit);
           const pool = ledEntries.length > 0 ? ledEntries : next.trick;
           const winnerEntry = pool.reduce((best, cur) => (cur.card.rank > best.card.rank ? cur : best));
           const winner = getPlayerBySeat(next.players, winnerEntry.seat);
-          next.statusText = `✅ ${winner.name}-in a man (${winnerEntry.card.label} ${RAWNG_INFO[winnerEntry.card.rawng].name})!`;
+          next.statusText = `✅ ${winner.name}-in a man (${winnerEntry.card.label} ${SUIT_INFO[winnerEntry.card.suit].symbol})!`;
           next.lastEvent = { type: 'man', ts: Date.now() };
           shouldResolve = true;
           winnerSeat = winner.seat;
@@ -686,7 +686,7 @@
           }));
 
           next.trick = [];
-          next.ledRawng = null;
+          next.ledSuit = null;
 
           const orderToCheck = [Number(winnerSeat), ...[0, 1, 2, 3].filter(s => s !== Number(winnerSeat))];
           for (const s of orderToCheck) {
@@ -825,13 +825,13 @@
         document.getElementById('status-banner').textContent = gameState.statusText || '';
 
         const pill = document.getElementById('led-suit-pill');
-        const ledRawngNorm = normalizeRawng(gameState.ledRawng);
-        if (ledRawngNorm && RAWNG_INFO[ledRawngNorm]) {
+        const ledSuitNorm = normalizeSuit(gameState.ledSuit);
+        if (ledSuitNorm && SUIT_INFO[ledSuitNorm]) {
           pill.classList.remove('hidden');
           pill.classList.add('flex');
-          document.getElementById('led-suit-icon').textContent = RAWNG_INFO[ledRawngNorm].symbol;
-          document.getElementById('led-suit-icon').style.color = RAWNG_INFO[ledRawngNorm].colorHex;
-          document.getElementById('led-suit-text').textContent = RAWNG_INFO[ledRawngNorm].name;
+          document.getElementById('led-suit-icon').textContent = SUIT_INFO[ledSuitNorm].symbol;
+          document.getElementById('led-suit-icon').style.color = SUIT_INFO[ledSuitNorm].colorHex;
+          document.getElementById('led-suit-text').textContent = SUIT_INFO[ledSuitNorm].symbol;
         } else {
           pill.classList.add('hidden');
           pill.classList.remove('flex');
@@ -943,7 +943,7 @@
           if (chosen) {
             actionBar.classList.remove('hidden');
             actionBar.classList.add('flex');
-            playBtn.textContent = `Deng Rawh (${chosen.label} ${RAWNG_INFO[chosen.rawng].name})`;
+            playBtn.textContent = `Deng Rawh (${chosen.label} ${SUIT_INFO[chosen.suit].symbol})`;
           }
         } else {
           actionBar.classList.add('hidden');
@@ -973,9 +973,10 @@
         renderPlayerHand();
       });
 
+      // CARD RENDER WITHOUT AK/TAWKA/TIAL/ZUM TEXT
       function buildCardDOM(card, opts = {}) {
-        const nc = normalizeCard(card) || { id: 'A-Ak', rawng: 'Ak', suit: 'Ak', rank: 14, label: 'A' };
-        const meta = RAWNG_INFO[nc.rawng] || RAWNG_INFO.Ak;
+        const nc = normalizeCard(card) || { id: 'A-S', suit: 'S', rank: 14, label: 'A' };
+        const meta = SUIT_INFO[nc.suit] || SUIT_INFO.S;
         const div = document.createElement('div');
         if (opts.isTrick) {
           div.className = `game-card trick-card-anim w-14 h-20 sm:w-16 sm:h-24 p-1.5 pointer-events-none ${meta.textClass}`;
@@ -995,12 +996,10 @@
         div.innerHTML = `
           <div class="flex flex-col items-start leading-none" style="color:${meta.colorHex}">
             <span class="text-xs sm:text-sm font-black tracking-tighter" style="color:${meta.colorHex}">${nc.label}</span>
-            <span class="text-[10px] font-extrabold" style="color:${meta.colorHex}">${meta.name}</span>
           </div>
           <div class="self-center text-2xl sm:text-3xl font-black leading-none" style="color:${meta.colorHex}">${meta.symbol}</div>
           <div class="flex flex-col items-end leading-none rotate-180" style="color:${meta.colorHex}">
             <span class="text-xs sm:text-sm font-black tracking-tighter" style="color:${meta.colorHex}">${nc.label}</span>
-            <span class="text-[10px] font-extrabold" style="color:${meta.colorHex}">${meta.name}</span>
           </div>
         `;
         return div;
