@@ -100,6 +100,36 @@
       animation: bawkShake 0.42s ease-in-out;
     }
 
+    /* Card den-na (Trick area) — card 4 an in-delh thuah lo nan */
+    #trick-diamond {
+      width: 268px;
+      height: 176px;
+    }
+
+    #trick-top {
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    #trick-bottom {
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    #trick-left {
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+
+    #trick-right {
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+
     /* Phone keng phei zawng (Landscape - PUBG / ML anga phei zawng) */
     @media (orientation: landscape) {
       header {
@@ -145,8 +175,8 @@
       }
 
       #trick-diamond {
-        width: 240px !important;
-        height: 152px !important;
+        width: 280px !important;
+        height: 164px !important;
       }
 
       #trick-top {
@@ -158,11 +188,11 @@
       }
 
       #trick-left {
-        left: 26px !important;
+        left: 24px !important;
       }
 
       #trick-right {
-        right: 26px !important;
+        right: 24px !important;
       }
 
       #trick-diamond .game-card {
@@ -385,12 +415,12 @@
           <span id="led-suit-text">Ak</span>
         </div>
 
-        <div id="trick-diamond" class="relative w-48 h-44 sm:w-64 sm:h-56 flex items-center justify-center">
+        <div id="trick-diamond" class="relative flex items-center justify-center">
           <div class="absolute inset-4 rounded-full border-2 border-dashed border-amber-300/20 pointer-events-none"></div>
-          <div id="trick-top" class="absolute top-0 left-1/2 -translate-x-1/2"></div>
-          <div id="trick-left" class="absolute left-1 top-1/2 -translate-y-1/2"></div>
-          <div id="trick-right" class="absolute right-1 top-1/2 -translate-y-1/2"></div>
-          <div id="trick-bottom" class="absolute bottom-0 left-1/2 -translate-x-1/2"></div>
+          <div id="trick-top" class="absolute"></div>
+          <div id="trick-left" class="absolute"></div>
+          <div id="trick-right" class="absolute"></div>
+          <div id="trick-bottom" class="absolute"></div>
         </div>
 
         <div id="helper-hint" class="mt-1.5 text-[11px] sm:text-xs font-semibold text-emerald-100/90 text-center min-h-[18px]"></div>
@@ -1696,6 +1726,9 @@
         }[c]));
       }
 
+      requestLandscapeOrientation();
+      document.addEventListener('pointerdown', requestLandscapeOrientation, { once: true });
+
       document.getElementById('btn-start-solo').addEventListener('click', startSoloMatch);
       document.getElementById('btn-create-online').addEventListener('click', createMultiplayerRoom);
       document.getElementById('btn-join-online').addEventListener('click', joinMultiplayerRoom);
@@ -1755,6 +1788,7 @@
       });
 
       window.addEventListener('resize', () => {
+        requestLandscapeOrientation();
         if (gameState && gameState.status !== 'lobby') {
           renderPlayerHand();
         }
