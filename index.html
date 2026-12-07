@@ -130,7 +130,7 @@
       transform: translateY(-50%);
     }
 
-    /* Phone keng phei zawng (Landscape - PUBG / ML anga phei zawng) */
+    /* Phone keng phei zawng (Pic 2 anga compact landscape layout) */
     @media (orientation: landscape) {
       header {
         padding: 4px 14px !important;
@@ -143,18 +143,61 @@
       #view-menu > div {
         max-width: 44rem !important;
         padding: 14px 20px !important;
+        border-radius: 20px !important;
+      }
+
+      #view-menu .text-center.mb-5 {
+        margin-bottom: 8px !important;
+      }
+
+      #view-menu .inline-flex.mb-2 {
+        display: none !important;
       }
 
       #view-menu h2 {
-        font-size: 1.5rem !important;
+        display: none !important;
       }
 
-      #view-menu .mb-5 {
-        margin-bottom: 8px !important;
+      #view-menu .text-center p {
+        margin-top: 0 !important;
+        font-size: 13px !important;
+        color: #e2e8f0 !important;
       }
 
       #view-menu .mb-4 {
         margin-bottom: 8px !important;
+      }
+
+      #player-name-input {
+        padding-top: 8px !important;
+        padding-bottom: 8px !important;
+      }
+
+      #btn-start-solo {
+        padding-top: 10px !important;
+        padding-bottom: 10px !important;
+        margin-bottom: 8px !important;
+      }
+
+      #view-menu .relative.flex.py-2.mb-4 {
+        padding-top: 4px !important;
+        padding-bottom: 4px !important;
+        margin-bottom: 8px !important;
+      }
+
+      #view-menu .space-y-3 > :not([hidden]) ~ :not([hidden]) {
+        margin-top: 8px !important;
+      }
+
+      #btn-create-online {
+        padding-top: 8px !important;
+        padding-bottom: 8px !important;
+      }
+
+      #room-code-input,
+      #btn-join-online {
+        padding-top: 8px !important;
+        padding-bottom: 8px !important;
       }
 
       #table-top-seat {
@@ -1395,16 +1438,7 @@
         });
       }
 
-      function requestLandscapeOrientation() {
-        try {
-          if (screen.orientation && screen.orientation.lock) {
-            screen.orientation.lock('landscape').catch(() => {});
-          }
-        } catch (e) {}
-      }
-
       function startSoloMatch() {
-        requestLandscapeOrientation();
         clearTimeout(aiTimeout);
         clearTimeout(resolveTimeout);
         stopPolling();
@@ -1436,7 +1470,6 @@
       }
 
       async function createMultiplayerRoom() {
-        requestLandscapeOrientation();
         const code = Math.random().toString(36).substring(2, 6).toUpperCase();
         const lobbyDoc = {
           status: 'lobby',
@@ -1457,7 +1490,6 @@
       }
 
       async function joinMultiplayerRoom() {
-        requestLandscapeOrientation();
         const code = document.getElementById('room-code-input').value.trim().toUpperCase();
         if (code.length < 4) {
           showToast('Room Code dik tak chhu lut rawh.');
@@ -1726,9 +1758,6 @@
         }[c]));
       }
 
-      requestLandscapeOrientation();
-      document.addEventListener('pointerdown', requestLandscapeOrientation, { once: true });
-
       document.getElementById('btn-start-solo').addEventListener('click', startSoloMatch);
       document.getElementById('btn-create-online').addEventListener('click', createMultiplayerRoom);
       document.getElementById('btn-join-online').addEventListener('click', joinMultiplayerRoom);
@@ -1788,7 +1817,6 @@
       });
 
       window.addEventListener('resize', () => {
-        requestLandscapeOrientation();
         if (gameState && gameState.status !== 'lobby') {
           renderPlayerHand();
         }
