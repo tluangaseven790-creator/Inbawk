@@ -2,7 +2,7 @@
 <html lang="lus">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>In Bawk — Mizo Card Game</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
@@ -22,7 +22,7 @@
     html, body {
       margin: 0;
       padding: 0;
-      width: 100%;
+      width: 100vw;
       height: 100dvh;
       overflow: hidden;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -38,7 +38,7 @@
     .game-card {
       background: linear-gradient(155deg, #ffffff 0%, #f1f5f9 100%);
       border-radius: 10px;
-      box-shadow: 0 5px 12px rgba(0, 0, 0, 0.4), inset 0 0 0 1px rgba(255, 255, 255, 0.95);
+      box-shadow: 0 5px 12px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.95);
       transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, filter 0.18s ease;
       position: relative;
       display: flex;
@@ -100,77 +100,104 @@
       animation: bawkShake 0.42s ease-in-out;
     }
 
-    /* Phone phei zawng (Landscape) layout */
-    @media (orientation: landscape) and (max-height: 540px) {
+    /* Phone keng phei zawng (Landscape - PUBG / ML anga phei zawng) */
+    @media (orientation: landscape) {
       header {
-        padding-top: 4px !important;
-        padding-bottom: 4px !important;
+        padding: 4px 14px !important;
       }
 
       #view-menu {
-        padding-top: 6px !important;
-        padding-bottom: 6px !important;
+        padding: 6px 12px !important;
       }
 
       #view-menu > div {
-        max-width: 42rem !important;
-        padding: 14px 18px !important;
+        max-width: 44rem !important;
+        padding: 14px 20px !important;
+      }
+
+      #view-menu h2 {
+        font-size: 1.5rem !important;
+      }
+
+      #view-menu .mb-5 {
+        margin-bottom: 8px !important;
+      }
+
+      #view-menu .mb-4 {
+        margin-bottom: 8px !important;
+      }
+
+      #table-top-seat {
+        padding-top: 2px !important;
       }
 
       #table-middle-area {
         margin-top: 0 !important;
         margin-bottom: 0 !important;
+        padding-left: 12px !important;
+        padding-right: 12px !important;
+      }
+
+      #status-banner {
+        margin-bottom: 4px !important;
+        padding: 3px 12px !important;
+        font-size: 11px !important;
       }
 
       #trick-diamond {
-        width: 156px !important;
-        height: 112px !important;
+        width: 170px !important;
+        height: 118px !important;
       }
 
       #trick-diamond .game-card {
-        width: 42px !important;
-        height: 58px !important;
+        width: 44px !important;
+        height: 62px !important;
         padding: 3px !important;
       }
 
       #trick-diamond .game-card .text-2xl,
       #trick-diamond .game-card .sm\:text-3xl {
-        font-size: 1rem !important;
+        font-size: 1.05rem !important;
         line-height: 1 !important;
       }
 
-      #view-table > div:last-child {
+      #hand-dock {
         padding-top: 2px !important;
         padding-bottom: 6px !important;
       }
 
-      #view-table > div:last-child > div:first-child {
+      #hand-dock > div:first-child {
         margin-bottom: 4px !important;
         min-height: 28px !important;
       }
 
       #my-hand-container {
-        min-height: 76px !important;
+        min-height: 82px !important;
+        align-items: center !important;
       }
 
       #my-hand-container .game-card {
-        width: 48px !important;
-        height: 70px !important;
+        width: 54px !important;
+        height: 78px !important;
         padding: 4px !important;
+        border-radius: 8px !important;
       }
 
-      #my-hand-container .game-card .text-2xl,
-      #my-hand-container .game-card .sm\:text-3xl {
-        font-size: 1.15rem !important;
+      #my-hand-container .game-card .card-rank {
+        font-size: 12px !important;
+      }
+
+      #my-hand-container .game-card .card-pip {
+        font-size: 1.25rem !important;
         line-height: 1 !important;
       }
 
       .game-card.playable:hover {
-        transform: translateY(-6px);
+        transform: translateY(-7px);
       }
 
       .game-card.selected {
-        transform: translateY(-12px) scale(1.05) !important;
+        transform: translateY(-13px) scale(1.05) !important;
       }
     }
   </style>
@@ -193,6 +220,10 @@
       <button id="btn-room-pill" type="button" class="hidden items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-400/20 border border-amber-400/40 text-amber-200 text-xs font-bold cursor-pointer">
         <span>Room:</span>
         <span id="header-room-code" class="font-mono tracking-wider text-amber-300">----</span>
+      </button>
+
+      <button id="btn-fullscreen" type="button" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-amber-200 border border-white/10 transition cursor-pointer" title="Full Screen">
+        ⛶ Full
       </button>
 
       <button id="btn-sound-toggle" type="button" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm transition cursor-pointer" title="Sound On/Off">
@@ -301,7 +332,7 @@
   <!-- VIEW 3: ACTIVE CARD TABLE -->
   <section id="view-table" class="hidden flex-1 flex-col justify-between relative w-full h-full overflow-hidden z-10">
 
-    <div class="w-full flex flex-col items-center pt-2 px-2 shrink-0">
+    <div id="table-top-seat" class="w-full flex flex-col items-center pt-2 px-2 shrink-0">
       <div id="box-seat-top" class="flex items-center gap-2.5 px-3.5 py-1.5 rounded-2xl bg-slate-950/70 border-2 border-white/15 backdrop-blur-md transition-all">
         <div id="avatar-seat-top" class="w-8 h-8 rounded-full bg-emerald-800 flex items-center justify-center text-sm border border-white/20">🤖</div>
         <div>
@@ -361,7 +392,7 @@
       </div>
     </div>
 
-    <div class="w-full bg-gradient-to-t from-slate-950/95 via-slate-950/70 to-transparent pt-2 pb-3 sm:pb-4 px-2 flex flex-col items-center shrink-0 z-20">
+    <div id="hand-dock" class="w-full bg-gradient-to-t from-slate-950/95 via-slate-950/70 to-transparent pt-2 pb-3 sm:pb-4 px-2 flex flex-col items-center shrink-0 z-20">
       <div class="w-full max-w-2xl flex items-center justify-between gap-2 px-1 mb-2 min-h-[36px]">
         <div id="box-seat-bottom" class="flex items-center gap-2 px-3 py-1 rounded-xl bg-slate-900/90 border-2 border-white/15 transition-all shrink-0">
           <span class="text-sm">🧑</span>
@@ -516,8 +547,6 @@
         return normalizeArray(hand).map(normalizeCard).filter(Boolean);
       }
 
-      // FIX: Firebase RTDB hian null value a vawng lo (a paih bo thin).
-      // Chuvangin finishedOrder undefined a lo lang chuan null-ah kir leh a ngai.
       function normalizePlayer(pl, idx) {
         return {
           ...pl,
@@ -825,7 +854,7 @@
             .reduce((best, cur) => (cur.card.rank > best.card.rank ? cur : best));
 
           const winner = getPlayerBySeat(next.players, winnerEntry.seat);
-          next.statusText = `✅ ${winner.name}-in a man (${winnerEntry.card.label} ${RAWNG_INFO[winnerEntry.card.rawng].name})!`;
+          next.statusText = `✅ ${winner.name}-in a man (${winnerEntry.card.label} ${RAWNG_INFO[winnerEntry.card.rawng].symbol})!`;
           next.lastEvent = { type: 'man', ts: Date.now() };
         } else {
           if (player.hand.length === 0 && !isFinished(player)) {
@@ -834,7 +863,7 @@
           }
           const nextSeat = findNextActiveSeat(next.players, targetSeat);
           next.turnSeat = nextSeat;
-          next.statusText = `${getPlayerBySeat(next.players, nextSeat).name} den hun (${RAWNG_INFO[currentLedRawng].name} zui rawh)`;
+          next.statusText = `${getPlayerBySeat(next.players, nextSeat).name} den hun (${RAWNG_INFO[currentLedRawng].symbol} zui rawh)`;
         }
 
         await saveState(next);
@@ -1090,7 +1119,7 @@
           pill.classList.add('flex');
           document.getElementById('led-suit-icon').textContent = RAWNG_INFO[ledRawngNorm].symbol;
           document.getElementById('led-suit-icon').style.color = RAWNG_INFO[ledRawngNorm].colorHex;
-          document.getElementById('led-suit-text').textContent = RAWNG_INFO[ledRawngNorm].name;
+          document.getElementById('led-suit-text').textContent = RAWNG_INFO[ledRawngNorm].symbol;
         } else {
           pill.classList.add('hidden');
           pill.classList.remove('flex');
@@ -1165,12 +1194,12 @@
 
         if (isMyTurn) {
           if (gameState.isFirstTurnOfGame && trickLen === 0) {
-            hintEl.textContent = '👉 Akpui (A-Ak) chiah a den theih! Thlang la deng rawh.';
+            hintEl.textContent = '👉 Akpui (A♠) chiah a den theih! Thlang la deng rawh.';
           } else if (ledRawngNorm && trickLen > 0) {
             const hasRawng = cards.some(c => c.rawng === ledRawngNorm);
             hintEl.textContent = hasRawng
-              ? `🔓 ${RAWNG_INFO[ledRawngNorm].name} (${RAWNG_INFO[ledRawngNorm].symbol}) i nei — ${RAWNG_INFO[ledRawngNorm].name} a unlock a, rawng dang a in-lock.`
-              : `🔥 ${RAWNG_INFO[ledRawngNorm].name} (${RAWNG_INFO[ledRawngNorm].symbol}) i nei lo! Card dang zawng zawng a unlock — deng rawh!`;
+              ? `🔓 ${RAWNG_INFO[ledRawngNorm].symbol} i nei — ${RAWNG_INFO[ledRawngNorm].symbol} a unlock a, rawng dang a in-lock.`
+              : `🔥 ${RAWNG_INFO[ledRawngNorm].symbol} i nei lo! Card dang zawng zawng a unlock — deng rawh!`;
           } else {
             hintEl.textContent = '👉 I den hmasak hun a ni — card duh duh thlang rawh.';
           }
@@ -1188,10 +1217,10 @@
           selectedCardId = null;
         }
 
-        const isLandscape = window.innerWidth > window.innerHeight && window.innerHeight <= 540;
-        const maxW = Math.min(window.innerWidth - 24, isLandscape ? 640 : 720);
-        const cardW = isLandscape ? 48 : (window.innerWidth < 640 ? 58 : 72);
-        const minVisible = isLandscape ? 18 : 22;
+        const isLandscape = window.innerWidth > window.innerHeight;
+        const maxW = Math.min(window.innerWidth - 28, isLandscape ? 720 : 720);
+        const cardW = isLandscape ? 54 : (window.innerWidth < 640 ? 58 : 72);
+        const minVisible = isLandscape ? 22 : 22;
         let overlap = 0;
         if (cards.length > 1) {
           const totalW = cards.length * cardW;
@@ -1218,7 +1247,7 @@
           if (chosen) {
             actionBar.classList.remove('hidden');
             actionBar.classList.add('flex');
-            playBtn.textContent = `Deng Rawh (${chosen.label} ${RAWNG_INFO[chosen.rawng].name})`;
+            playBtn.textContent = `Deng Rawh (${chosen.label}${RAWNG_INFO[chosen.rawng].symbol})`;
           }
         } else {
           actionBar.classList.add('hidden');
@@ -1247,10 +1276,10 @@
           return;
         }
         if (!playable.has(cardId)) {
-          const rName = ledRawngNorm && RAWNG_INFO[ledRawngNorm] ? `${RAWNG_INFO[ledRawngNorm].name} ${RAWNG_INFO[ledRawngNorm].symbol}` : '';
+          const rSym = ledRawngNorm && RAWNG_INFO[ledRawngNorm] ? RAWNG_INFO[ledRawngNorm].symbol : '';
           showToast(gameState.isFirstTurnOfGame && normalizeArray(gameState.trick).length === 0
-            ? 'Akpui (A-Ak) deng hmasa ber rawh!'
-            : `Rawng inang (${rName}) i nei — rawng dang a in-lock!`);
+            ? 'Akpui (A♠) deng hmasa ber rawh!'
+            : `Rawng inang (${rSym}) i nei — rawng dang a in-lock!`);
           return;
         }
 
@@ -1289,11 +1318,11 @@
         div.style.color = meta.colorHex;
         div.innerHTML = `
           <div class="flex flex-col items-start leading-none" style="color:${meta.colorHex}">
-            <span class="text-xs sm:text-sm font-black tracking-tighter" style="color:${meta.colorHex}">${nc.label}</span>
+            <span class="card-rank text-xs sm:text-sm font-black tracking-tighter" style="color:${meta.colorHex}">${nc.label}</span>
           </div>
-          <div class="self-center text-2xl sm:text-3xl font-black leading-none" style="color:${meta.colorHex}">${meta.symbol}</div>
+          <div class="card-pip self-center text-2xl sm:text-3xl font-black leading-none" style="color:${meta.colorHex}">${meta.symbol}</div>
           <div class="flex flex-col items-end leading-none rotate-180" style="color:${meta.colorHex}">
-            <span class="text-xs sm:text-sm font-black tracking-tighter" style="color:${meta.colorHex}">${nc.label}</span>
+            <span class="card-rank text-xs sm:text-sm font-black tracking-tighter" style="color:${meta.colorHex}">${nc.label}</span>
           </div>
         `;
         return div;
@@ -1318,7 +1347,21 @@
         });
       }
 
+      function requestLandscapeAndFullscreen() {
+        try {
+          if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
+            document.documentElement.requestFullscreen().catch(() => {});
+          }
+        } catch (e) {}
+        try {
+          if (screen.orientation && screen.orientation.lock) {
+            screen.orientation.lock('landscape').catch(() => {});
+          }
+        } catch (e) {}
+      }
+
       function startSoloMatch() {
+        requestLandscapeAndFullscreen();
         clearTimeout(aiTimeout);
         clearTimeout(resolveTimeout);
         stopPolling();
@@ -1350,6 +1393,7 @@
       }
 
       async function createMultiplayerRoom() {
+        requestLandscapeAndFullscreen();
         const code = Math.random().toString(36).substring(2, 6).toUpperCase();
         const lobbyDoc = {
           status: 'lobby',
@@ -1370,6 +1414,7 @@
       }
 
       async function joinMultiplayerRoom() {
+        requestLandscapeAndFullscreen();
         const code = document.getElementById('room-code-input').value.trim().toUpperCase();
         if (code.length < 4) {
           showToast('Room Code dik tak chhu lut rawh.');
@@ -1637,6 +1682,21 @@
           '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
         }[c]));
       }
+
+      document.getElementById('btn-fullscreen').addEventListener('click', () => {
+        try {
+          if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+            document.documentElement.requestFullscreen().catch(() => {});
+          } else if (document.fullscreenElement && document.exitFullscreen) {
+            document.exitFullscreen().catch(() => {});
+          }
+        } catch (e) {}
+        try {
+          if (screen.orientation && screen.orientation.lock) {
+            screen.orientation.lock('landscape').catch(() => {});
+          }
+        } catch (e) {}
+      });
 
       document.getElementById('btn-start-solo').addEventListener('click', startSoloMatch);
       document.getElementById('btn-create-online').addEventListener('click', createMultiplayerRoom);
