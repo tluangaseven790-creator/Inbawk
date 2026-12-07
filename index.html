@@ -242,10 +242,6 @@
         <span id="header-room-code" class="font-mono tracking-wider text-amber-300">----</span>
       </button>
 
-      <button id="btn-fullscreen" type="button" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-amber-200 border border-white/10 transition cursor-pointer" title="Full Screen">
-        ⛶ Full
-      </button>
-
       <button id="btn-sound-toggle" type="button" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm transition cursor-pointer" title="Sound On/Off">
         🔊
       </button>
@@ -1369,12 +1365,7 @@
         });
       }
 
-      function requestLandscapeAndFullscreen() {
-        try {
-          if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
-            document.documentElement.requestFullscreen().catch(() => {});
-          }
-        } catch (e) {}
+      function requestLandscapeOrientation() {
         try {
           if (screen.orientation && screen.orientation.lock) {
             screen.orientation.lock('landscape').catch(() => {});
@@ -1383,7 +1374,7 @@
       }
 
       function startSoloMatch() {
-        requestLandscapeAndFullscreen();
+        requestLandscapeOrientation();
         clearTimeout(aiTimeout);
         clearTimeout(resolveTimeout);
         stopPolling();
@@ -1415,7 +1406,7 @@
       }
 
       async function createMultiplayerRoom() {
-        requestLandscapeAndFullscreen();
+        requestLandscapeOrientation();
         const code = Math.random().toString(36).substring(2, 6).toUpperCase();
         const lobbyDoc = {
           status: 'lobby',
@@ -1436,7 +1427,7 @@
       }
 
       async function joinMultiplayerRoom() {
-        requestLandscapeAndFullscreen();
+        requestLandscapeOrientation();
         const code = document.getElementById('room-code-input').value.trim().toUpperCase();
         if (code.length < 4) {
           showToast('Room Code dik tak chhu lut rawh.');
@@ -1704,21 +1695,6 @@
           '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
         }[c]));
       }
-
-      document.getElementById('btn-fullscreen').addEventListener('click', () => {
-        try {
-          if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
-            document.documentElement.requestFullscreen().catch(() => {});
-          } else if (document.fullscreenElement && document.exitFullscreen) {
-            document.exitFullscreen().catch(() => {});
-          }
-        } catch (e) {}
-        try {
-          if (screen.orientation && screen.orientation.lock) {
-            screen.orientation.lock('landscape').catch(() => {});
-          }
-        } catch (e) {}
-      });
 
       document.getElementById('btn-start-solo').addEventListener('click', startSoloMatch);
       document.getElementById('btn-create-online').addEventListener('click', createMultiplayerRoom);
